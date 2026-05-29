@@ -9,27 +9,135 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LayoutRouteImport } from './routes/_layout'
+import { Route as LayoutIndexRouteImport } from './routes/_layout.index'
+import { Route as LayoutInsightsRouteImport } from './routes/_layout.insights'
+import { Route as LayoutInboxRouteImport } from './routes/_layout.inbox'
+import { Route as LayoutCampaignsRouteImport } from './routes/_layout.campaigns'
 
-export interface FileRoutesByFullPath {}
-export interface FileRoutesByTo {}
+const LayoutRoute = LayoutRouteImport.update({
+  id: '/_layout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LayoutIndexRoute = LayoutIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutInsightsRoute = LayoutInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutInboxRoute = LayoutInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutCampaignsRoute = LayoutCampaignsRouteImport.update({
+  id: '/campaigns',
+  path: '/campaigns',
+  getParentRoute: () => LayoutRoute,
+} as any)
+
+export interface FileRoutesByFullPath {
+  '/': typeof LayoutIndexRoute
+  '/campaigns': typeof LayoutCampaignsRoute
+  '/inbox': typeof LayoutInboxRoute
+  '/insights': typeof LayoutInsightsRoute
+}
+export interface FileRoutesByTo {
+  '/campaigns': typeof LayoutCampaignsRoute
+  '/inbox': typeof LayoutInboxRoute
+  '/insights': typeof LayoutInsightsRoute
+  '/': typeof LayoutIndexRoute
+}
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/_layout': typeof LayoutRouteWithChildren
+  '/_layout/campaigns': typeof LayoutCampaignsRoute
+  '/_layout/inbox': typeof LayoutInboxRoute
+  '/_layout/insights': typeof LayoutInsightsRoute
+  '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: never
+  fullPaths: '/' | '/campaigns' | '/inbox' | '/insights'
   fileRoutesByTo: FileRoutesByTo
-  to: never
-  id: '__root__'
+  to: '/campaigns' | '/inbox' | '/insights' | '/'
+  id:
+    | '__root__'
+    | '/_layout'
+    | '/_layout/campaigns'
+    | '/_layout/inbox'
+    | '/_layout/insights'
+    | '/_layout/'
   fileRoutesById: FileRoutesById
 }
-export interface RootRouteChildren {}
-
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {}
+export interface RootRouteChildren {
+  LayoutRoute: typeof LayoutRouteWithChildren
 }
 
-const rootRouteChildren: RootRouteChildren = {}
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/_layout': {
+      id: '/_layout'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof LayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_layout/': {
+      id: '/_layout/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof LayoutIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/insights': {
+      id: '/_layout/insights'
+      path: '/insights'
+      fullPath: '/insights'
+      preLoaderRoute: typeof LayoutInsightsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/inbox': {
+      id: '/_layout/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof LayoutInboxRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/campaigns': {
+      id: '/_layout/campaigns'
+      path: '/campaigns'
+      fullPath: '/campaigns'
+      preLoaderRoute: typeof LayoutCampaignsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+  }
+}
+
+interface LayoutRouteChildren {
+  LayoutCampaignsRoute: typeof LayoutCampaignsRoute
+  LayoutInboxRoute: typeof LayoutInboxRoute
+  LayoutInsightsRoute: typeof LayoutInsightsRoute
+  LayoutIndexRoute: typeof LayoutIndexRoute
+}
+
+const LayoutRouteChildren: LayoutRouteChildren = {
+  LayoutCampaignsRoute: LayoutCampaignsRoute,
+  LayoutInboxRoute: LayoutInboxRoute,
+  LayoutInsightsRoute: LayoutInsightsRoute,
+  LayoutIndexRoute: LayoutIndexRoute,
+}
+
+const LayoutRouteWithChildren =
+  LayoutRoute._addFileChildren(LayoutRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  LayoutRoute: LayoutRouteWithChildren,
+}
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
