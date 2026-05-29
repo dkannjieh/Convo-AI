@@ -1,16 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { z } from "zod";
-import { leads as seedLeads, type Lead, type Message } from "@/lib/mock-data";
+import {
+  leads as seedLeads,
+  products,
+  matchmakerQuiz,
+  pickRecommendation,
+  type Lead,
+  type Message,
+  type MessageCard,
+} from "@/lib/mock-data";
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
-import { Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3, ThumbsUp, ShieldAlert, ChevronRight } from "lucide-react";
+import {
+  Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
+  ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
   validateSearch: z.object({ id: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "AI Inbox — ConvAI" },
-      { name: "description", content: "Unified AI inbox across WhatsApp, Instagram, website, and email. Auto-updating CRM, lead scoring, human takeover." },
+      { name: "description", content: "Unified AI inbox across WhatsApp, Instagram, website, and email. Matchmaker quiz, soft email capture, auto-updating CRM, lead scoring, human takeover." },
     ],
   }),
   component: InboxPage,
@@ -35,14 +46,23 @@ function InboxPage() {
 
   useEffect(() => { if (id) setActiveId(id); }, [id]);
 
-  const send = (text: string, from: "human" | "ai" = "human") => {
-    const msg: Message = { id: crypto.randomUUID(), from, text, at: "now" };
-    setLeads((prev) => prev.map((l) => l.id === activeId ? { ...l, messages: [...l.messages, msg], lastMessage: text, lastAt: "now" } : l));
-  };
+  const updateActive = (fn: (l: Lead) => Lead) =>
+    setLeads((prev) => prev.map((l) => (l.id === activeId ? fn(l) : l)));
+
+  const appendMessage = (m: Message) =>
+    updateActive((l) => ({
+      ...l,
+      messages: [...l.messages, m],
+      lastMessage: m.text ?? (m.card?.kind === "matchmaker" ? "Matchmaker quiz" : m.card?.kind === "softCapture" ? "Offer sent" : "Recommendation"),
+      lastAt: "now",
+    }));
+
+  const sendText = (text: string, from: "human" | "ai" = "human") =>
+    appendMessage({ id: crypto.randomUUID(), from, text, at: "now" });
 
   const handleSend = () => {
     if (!draft.trim()) return;
-    send(draft.trim(), "human");
+    sendText(draft.trim(), "human");
     setDraft("");
   };
 
@@ -50,8 +70,97 @@ function InboxPage() {
     setAiTyping(true);
     setTimeout(() => {
       setAiTyping(false);
-      send("Absolutely — I can have it dispatched tomorrow morning with delivery by Friday afternoon. Want me to generate the payment link?", "ai");
+      sendText("Absolutely — I can have it dispatched tomorrow with delivery by Friday. Want me to generate the payment link?", "ai");
     }, 1800);
+  };
+
+  // ----- Matchmaker -----
+  const launchMatchmaker = () => {
+    setAiTyping(true);
+    setTimeout(() => {
+      setAiTyping(false);
+      appendMessage({
+        id: crypto.randomUUID(),
+        from: "ai",
+        at: "now",
+        text: "Let's narrow it down — quick 3-question matchmaker:",
+        card: { kind: "matchmaker", step: 0, answers: [] },
+      });
+    }, 1200);
+  };
+
+  const answerMatchmaker = (messageId: string, value: string) => {
+    updateActive((l) => ({
+      ...l,
+      messages: l.messages.map((m) => {
+        if (m.id !== messageId || m.card?.kind !== "matchmaker") return m;
+        const answers = [...m.card.answers, value];
+        const nextStep = m.card.step + 1;
+        const done = nextStep >= matchmakerQuiz.length;
+        return { ...m, card: { kind: "matchmaker", step: nextStep, answers, done } };
+      }),
+    }));
+    // After last question, AI follows up with a recommendation card
+    const msg = active.messages.find((m) => m.id === messageId);
+    if (msg?.card?.kind === "matchmaker" && msg.card.step === matchmakerQuiz.length - 1) {
+      const finalAnswers = [...msg.card.answers, value];
+      setAiTyping(true);
+      setTimeout(() => {
+        setAiTyping(false);
+        const productId = pickRecommendation(finalAnswers);
+        appendMessage({
+          id: crypto.randomUUID(),
+          from: "ai",
+          at: "now",
+          text: "Based on your answers, here's your best match:",
+          card: { kind: "recommendation", productId },
+        });
+      }, 1400);
+    }
+  };
+
+  // ----- Soft capture -----
+  const launchSoftCapture = () => {
+    setAiTyping(true);
+    setTimeout(() => {
+      setAiTyping(false);
+      appendMessage({
+        id: crypto.randomUUID(),
+        from: "ai",
+        at: "now",
+        text: "Quick perk — drop your email and I'll send a chat-only 15% code + free delivery for this order.",
+        card: { kind: "softCapture", offer: "15% off + free delivery" },
+      });
+    }, 1100);
+  };
+
+  const submitSoftCapture = (messageId: string, email: string) => {
+    updateActive((l) => ({
+      ...l,
+      email: l.email ?? email,
+      emailSource: l.email ? l.emailSource : "soft-capture",
+      messages: l.messages.map((m) =>
+        m.id === messageId && m.card?.kind === "softCapture"
+          ? { ...m, card: { ...m.card, submitted: true, email } }
+          : m
+      ),
+    }));
+    setTimeout(() => {
+      sendText(`Sent! Your 15% code is on its way to ${email}. Anything else I can help with?`, "ai");
+    }, 600);
+  };
+
+  // ----- Simulated checkout sync -----
+  const simulateCheckoutSync = () => {
+    const email = active.email ?? `${active.name.split(" ")[0].toLowerCase()}@example.com`;
+    updateActive((l) => ({
+      ...l,
+      email,
+      emailSource: l.emailSource ?? "checkout",
+      syncedToCustomerList: true,
+      status: "customer",
+    }));
+    sendText(`Order placed! ${email} added to Customer list — they'll receive post-purchase nurture and reorder campaigns.`, "ai");
   };
 
   return (
@@ -134,7 +243,14 @@ function InboxPage() {
         </header>
 
         <div className="flex-1 overflow-auto p-6 space-y-4">
-          {active.messages.map((m) => <ChatBubble key={m.id} m={m} />)}
+          {active.messages.map((m) => (
+            <ChatBubble
+              key={m.id}
+              m={m}
+              onAnswerMatchmaker={(v) => answerMatchmaker(m.id, v)}
+              onSubmitCapture={(email) => submitSoftCapture(m.id, email)}
+            />
+          ))}
           {aiTyping && (
             <div className="flex items-end gap-2">
               <div className="h-7 w-7 rounded-full bg-ai/10 text-ai grid place-items-center"><Bot className="h-3.5 w-3.5" /></div>
@@ -147,11 +263,18 @@ function InboxPage() {
 
         <div className="border-t border-border bg-card/50 backdrop-blur-xl p-4">
           {aiOn && (
-            <div className="mb-3 flex items-center gap-2 text-xs text-ai">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="font-medium">AI suggestion ready</span>
-              <button onClick={triggerAi} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-ai/10 hover:bg-ai/15 px-2.5 py-1 font-medium ring-1 ring-ai/20 transition">
-                Auto-send <ChevronRight className="h-3 w-3" />
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 text-ai font-medium">
+                <Sparkles className="h-3.5 w-3.5" /> AI tools
+              </span>
+              <button onClick={launchMatchmaker} className="inline-flex items-center gap-1 rounded-lg bg-ai/10 hover:bg-ai/15 px-2.5 py-1 font-medium ring-1 ring-ai/20 transition text-ai">
+                <Wand2 className="h-3 w-3" /> Send matchmaker quiz
+              </button>
+              <button onClick={launchSoftCapture} className="inline-flex items-center gap-1 rounded-lg bg-warm/10 hover:bg-warm/20 px-2.5 py-1 font-medium ring-1 ring-warm/25 transition text-warm">
+                <Gift className="h-3 w-3" /> Offer perk for email
+              </button>
+              <button onClick={triggerAi} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-foreground text-background px-2.5 py-1 font-medium hover:opacity-90 transition">
+                Auto-reply <ChevronRight className="h-3 w-3" />
               </button>
             </div>
           )}
@@ -192,6 +315,36 @@ function InboxPage() {
           </div>
         </div>
 
+        {/* Contact + audience sync */}
+        <div className="p-5 border-b border-border space-y-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Mail className="h-3.5 w-3.5" /> Contact
+          </div>
+          {active.email ? (
+            <div className="rounded-xl bg-secondary/70 p-3">
+              <div className="text-sm font-medium truncate">{active.email}</div>
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <SourceBadge source={active.emailSource} />
+              </div>
+              <div className="mt-3 flex items-center gap-1.5 text-[11px]">
+                {active.syncedToCustomerList ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-won/10 text-won ring-1 ring-won/20 px-2 py-0.5 font-medium">
+                    <RefreshCcw className="h-3 w-3" /> Synced to Customer list
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-ai/10 text-ai ring-1 ring-ai/20 px-2 py-0.5 font-medium">
+                    <RefreshCcw className="h-3 w-3" /> Auto-syncs on checkout
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">
+              No email yet. AI can deploy a <span className="text-warm font-medium">soft capture</span> offer to grab one.
+            </div>
+          )}
+        </div>
+
         <div className="p-5 space-y-4">
           <CrmRow icon={<Wallet className="h-3.5 w-3.5" />} label="Budget" value={active.crm.budget} />
           <CrmRow icon={<Clock3 className="h-3.5 w-3.5" />} label="Timeline" value={active.crm.timeline} />
@@ -201,11 +354,11 @@ function InboxPage() {
           <CrmList icon={<ShieldAlert className="h-3.5 w-3.5 text-hot" />} label="Roadblocks" items={active.crm.roadblocks} tone="hot" />
         </div>
 
-        <div className="mt-auto p-5 border-t border-border">
-          <button className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-foreground text-background py-2.5 text-sm font-medium hover:opacity-90 transition">
-            <Link2 className="h-4 w-4" /> Generate payment link
+        <div className="mt-auto p-5 border-t border-border space-y-2">
+          <button onClick={simulateCheckoutSync} className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-foreground text-background py-2.5 text-sm font-medium hover:opacity-90 transition">
+            <ShoppingBag className="h-4 w-4" /> Simulate checkout
           </button>
-          <button className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-secondary text-foreground py-2.5 text-sm font-medium hover:bg-accent transition">
+          <button className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-secondary text-foreground py-2.5 text-sm font-medium hover:bg-accent transition">
             <Target className="h-4 w-4" /> Add to campaign
           </button>
         </div>
@@ -214,7 +367,26 @@ function InboxPage() {
   );
 }
 
-function ChatBubble({ m }: { m: Message }) {
+function SourceBadge({ source }: { source?: Lead["emailSource"] }) {
+  if (!source) return null;
+  const map = {
+    "soft-capture": { label: "Captured via AI offer", cls: "text-warm" },
+    "checkout": { label: "Captured at checkout", cls: "text-won" },
+    "manual": { label: "Added manually", cls: "text-muted-foreground" },
+  } as const;
+  const m = map[source];
+  return <span className={`${m.cls} font-medium`}>{m.label}</span>;
+}
+
+function ChatBubble({
+  m,
+  onAnswerMatchmaker,
+  onSubmitCapture,
+}: {
+  m: Message;
+  onAnswerMatchmaker: (value: string) => void;
+  onSubmitCapture: (email: string) => void;
+}) {
   if (m.from === "lead") {
     return (
       <div className="flex items-end gap-2">
@@ -228,18 +400,157 @@ function ChatBubble({ m }: { m: Message }) {
   return (
     <div className="flex items-end justify-end gap-2">
       <span className="text-[10px] text-muted-foreground">{m.at}</span>
-      <div className={`max-w-[70%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm ${
-        isAi ? "bg-ai/10 text-foreground ring-1 ring-ai/20" : "bg-foreground text-background"
-      }`}>
-        {isAi && (
-          <div className="flex items-center gap-1 text-[10px] font-medium text-ai mb-1">
-            <Bot className="h-3 w-3" /> ConvAI
+      <div className="max-w-[78%] flex flex-col items-end gap-2">
+        {m.text && (
+          <div className={`rounded-2xl rounded-br-md px-4 py-2.5 text-sm ${
+            isAi ? "bg-ai/10 text-foreground ring-1 ring-ai/20" : "bg-foreground text-background"
+          }`}>
+            {isAi && (
+              <div className="flex items-center gap-1 text-[10px] font-medium text-ai mb-1">
+                <Bot className="h-3 w-3" /> ConvAI
+              </div>
+            )}
+            {m.text}
           </div>
         )}
-        {m.text}
+        {m.card?.kind === "matchmaker" && (
+          <MatchmakerCard card={m.card} onAnswer={onAnswerMatchmaker} />
+        )}
+        {m.card?.kind === "softCapture" && (
+          <SoftCaptureCard card={m.card} onSubmit={onSubmitCapture} />
+        )}
+        {m.card?.kind === "recommendation" && (
+          <RecommendationCard productId={m.card.productId} />
+        )}
       </div>
       <div className={`h-7 w-7 rounded-full grid place-items-center ${isAi ? "bg-ai/10 text-ai" : "bg-foreground text-background"}`}>
         {isAi ? <Bot className="h-3.5 w-3.5" /> : <User className="h-3.5 w-3.5" />}
+      </div>
+    </div>
+  );
+}
+
+function MatchmakerCard({
+  card,
+  onAnswer,
+}: {
+  card: Extract<MessageCard, { kind: "matchmaker" }>;
+  onAnswer: (value: string) => void;
+}) {
+  const total = matchmakerQuiz.length;
+  const current = matchmakerQuiz[card.step];
+
+  if (card.done || !current) {
+    return (
+      <div className="glass-strong rounded-2xl p-3 w-[300px]">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-ai">
+          <Wand2 className="h-3.5 w-3.5" /> Matchmaker complete
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {card.answers.map((a, i) => (
+            <span key={i} className="text-[11px] px-2 py-0.5 rounded-lg bg-secondary text-foreground/80">{a}</span>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="glass-strong rounded-2xl p-4 w-[320px]">
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 text-ai font-medium">
+          <Wand2 className="h-3.5 w-3.5" /> Matchmaker
+        </span>
+        <span>Step {card.step + 1} of {total}</span>
+      </div>
+      <div className="mt-1 h-1 w-full rounded-full bg-secondary overflow-hidden">
+        <div className="h-full bg-ai transition-all" style={{ width: `${((card.step) / total) * 100}%` }} />
+      </div>
+      <div className="mt-3 text-sm font-medium">{current.question}</div>
+      <div className="mt-3 grid grid-cols-2 gap-1.5">
+        {current.options.map((o) => (
+          <button
+            key={o.value}
+            onClick={() => onAnswer(o.value)}
+            className="text-left text-xs px-3 py-2 rounded-lg bg-secondary/80 hover:bg-ai/10 hover:text-ai hover:ring-1 hover:ring-ai/30 transition"
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SoftCaptureCard({
+  card,
+  onSubmit,
+}: {
+  card: Extract<MessageCard, { kind: "softCapture" }>;
+  onSubmit: (email: string) => void;
+}) {
+  const [email, setEmail] = useState("");
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  if (card.submitted) {
+    return (
+      <div className="glass-strong rounded-2xl p-3 w-[300px]">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-won">
+          <CheckCircle2 className="h-3.5 w-3.5" /> {card.email} captured
+        </div>
+        <div className="mt-1 text-[11px] text-muted-foreground">
+          Pushed to CRM · no signup required · perk emailed.
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="glass-strong rounded-2xl p-4 w-[320px]">
+      <div className="flex items-center gap-2 text-[11px] font-medium text-warm">
+        <Gift className="h-3.5 w-3.5" /> Soft capture · {card.offer}
+      </div>
+      <div className="mt-2 flex gap-1.5">
+        <input
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && valid) onSubmit(email); }}
+          placeholder="you@email.com"
+          className="flex-1 text-sm rounded-lg bg-secondary/80 px-3 py-2 outline-none focus:ring-2 focus:ring-warm/40 transition"
+        />
+        <button
+          disabled={!valid}
+          onClick={() => onSubmit(email)}
+          className="rounded-lg bg-warm text-background px-3 py-2 text-xs font-medium disabled:opacity-40 hover:opacity-90 transition"
+        >
+          Claim
+        </button>
+      </div>
+      <div className="mt-2 text-[10px] text-muted-foreground">
+        Email auto-synced to CRM as a lead. No account required.
+      </div>
+    </div>
+  );
+}
+
+function RecommendationCard({ productId }: { productId: string }) {
+  const p = products.find((x) => x.id === productId);
+  if (!p) return null;
+  return (
+    <div className="glass-strong rounded-2xl p-4 w-[320px]">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-medium text-ai inline-flex items-center gap-1.5">
+          <Sparkles className="h-3.5 w-3.5" /> Recommended for you
+        </span>
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{p.tag}</span>
+      </div>
+      <div className="mt-2 text-sm font-semibold">{p.name}</div>
+      <div className="text-xs text-muted-foreground leading-relaxed mt-1">{p.blurb}</div>
+      <div className="mt-3 flex items-center justify-between">
+        <div className="text-base font-semibold tracking-tight">${p.price.toLocaleString()}</div>
+        <button className="inline-flex items-center gap-1.5 rounded-lg bg-foreground text-background px-3 py-1.5 text-xs font-medium hover:opacity-90 transition">
+          <Link2 className="h-3 w-3" /> Send payment link
+        </button>
       </div>
     </div>
   );

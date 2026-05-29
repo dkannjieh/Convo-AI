@@ -1,12 +1,33 @@
 export type Channel = "whatsapp" | "instagram" | "website" | "email";
 export type LeadStatus = "hot" | "warm" | "cold" | "tire-kicker" | "customer";
 
+export type MessageCard =
+  | { kind: "matchmaker"; step: number; answers: string[]; done?: boolean }
+  | { kind: "softCapture"; offer: string; submitted?: boolean; email?: string }
+  | { kind: "recommendation"; productId: string };
+
 export interface Message {
   id: string;
   from: "lead" | "ai" | "human";
-  text: string;
+  text?: string;
   at: string;
+  card?: MessageCard;
 }
+
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  tag: string;
+  blurb: string;
+}
+
+export const products: Product[] = [
+  { id: "p1", name: "Milano 3-Seater Sofa", price: 3200, tag: "Premium", blurb: "Italian leather, 10-year frame warranty, white-glove delivery." },
+  { id: "p2", name: "Linden Modular Sectional", price: 1890, tag: "Mid-range", blurb: "Stain-resistant boucle, configurable, 5-day shipping." },
+  { id: "p3", name: "Harbor Loft Loveseat", price: 749, tag: "Budget", blurb: "Compact, kid-friendly fabric, ships next day." },
+];
+
 
 export interface Lead {
   id: string;
@@ -19,6 +40,9 @@ export interface Lead {
   lastMessage: string;
   lastAt: string;
   unread: number;
+  email?: string;
+  emailSource?: "soft-capture" | "checkout" | "manual";
+  syncedToCustomerList?: boolean;
   crm: {
     budget: string;
     timeline: string;
@@ -28,6 +52,51 @@ export interface Lead {
   };
   messages: Message[];
 }
+
+export const matchmakerQuiz: {
+  step: number;
+  question: string;
+  options: { value: string; label: string }[];
+}[] = [
+  {
+    step: 0,
+    question: "What's your budget?",
+    options: [
+      { value: "Under $500", label: "Under $500" },
+      { value: "$500 – $1,500", label: "$500 – $1,500" },
+      { value: "$1,500 – $3,000", label: "$1,500 – $3,000" },
+      { value: "Premium ($3k+)", label: "Premium ($3k+)" },
+    ],
+  },
+  {
+    step: 1,
+    question: "Who'll be using it most?",
+    options: [
+      { value: "Just me", label: "Just me" },
+      { value: "Couple", label: "Couple" },
+      { value: "Family with kids", label: "Family with kids" },
+      { value: "Hosting often", label: "Hosting often" },
+    ],
+  },
+  {
+    step: 2,
+    question: "What matters most?",
+    options: [
+      { value: "Comfort", label: "Comfort" },
+      { value: "Looks", label: "Style & looks" },
+      { value: "Durability", label: "Durability" },
+      { value: "Best price", label: "Best price" },
+    ],
+  },
+];
+
+export function pickRecommendation(answers: string[]): string {
+  const budget = answers[0] ?? "";
+  if (budget.includes("Premium") || budget.includes("$1,500")) return "p1";
+  if (budget.includes("$500")) return "p2";
+  return "p3";
+}
+
 
 export const leads: Lead[] = [
   {
