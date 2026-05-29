@@ -1,12 +1,33 @@
 export type Channel = "whatsapp" | "instagram" | "website" | "email";
 export type LeadStatus = "hot" | "warm" | "cold" | "tire-kicker" | "customer";
 
+export type MessageCard =
+  | { kind: "matchmaker"; step: number; answers: string[]; done?: boolean }
+  | { kind: "softCapture"; offer: string; submitted?: boolean; email?: string }
+  | { kind: "recommendation"; productId: string };
+
 export interface Message {
   id: string;
   from: "lead" | "ai" | "human";
-  text: string;
+  text?: string;
   at: string;
+  card?: MessageCard;
 }
+
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  tag: string;
+  blurb: string;
+}
+
+export const products: Product[] = [
+  { id: "p1", name: "Milano 3-Seater Sofa", price: 3200, tag: "Premium", blurb: "Italian leather, 10-year frame warranty, white-glove delivery." },
+  { id: "p2", name: "Linden Modular Sectional", price: 1890, tag: "Mid-range", blurb: "Stain-resistant boucle, configurable, 5-day shipping." },
+  { id: "p3", name: "Harbor Loft Loveseat", price: 749, tag: "Budget", blurb: "Compact, kid-friendly fabric, ships next day." },
+];
+
 
 export interface Lead {
   id: string;
