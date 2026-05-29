@@ -40,6 +40,9 @@ export interface Lead {
   lastMessage: string;
   lastAt: string;
   unread: number;
+  email?: string;
+  emailSource?: "soft-capture" | "checkout" | "manual";
+  syncedToCustomerList?: boolean;
   crm: {
     budget: string;
     timeline: string;
@@ -49,6 +52,51 @@ export interface Lead {
   };
   messages: Message[];
 }
+
+export const matchmakerQuiz: {
+  step: number;
+  question: string;
+  options: { value: string; label: string }[];
+}[] = [
+  {
+    step: 0,
+    question: "What's your budget?",
+    options: [
+      { value: "Under $500", label: "Under $500" },
+      { value: "$500 – $1,500", label: "$500 – $1,500" },
+      { value: "$1,500 – $3,000", label: "$1,500 – $3,000" },
+      { value: "Premium ($3k+)", label: "Premium ($3k+)" },
+    ],
+  },
+  {
+    step: 1,
+    question: "Who'll be using it most?",
+    options: [
+      { value: "Just me", label: "Just me" },
+      { value: "Couple", label: "Couple" },
+      { value: "Family with kids", label: "Family with kids" },
+      { value: "Hosting often", label: "Hosting often" },
+    ],
+  },
+  {
+    step: 2,
+    question: "What matters most?",
+    options: [
+      { value: "Comfort", label: "Comfort" },
+      { value: "Looks", label: "Style & looks" },
+      { value: "Durability", label: "Durability" },
+      { value: "Best price", label: "Best price" },
+    ],
+  },
+];
+
+export function pickRecommendation(answers: string[]): string {
+  const budget = answers[0] ?? "";
+  if (budget.includes("Premium") || budget.includes("$1,500")) return "p1";
+  if (budget.includes("$500")) return "p2";
+  return "p3";
+}
+
 
 export const leads: Lead[] = [
   {
