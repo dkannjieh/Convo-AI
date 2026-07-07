@@ -11,9 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout.index'
+import { Route as LayoutSettingsRouteImport } from './routes/_layout.settings'
 import { Route as LayoutInsightsRouteImport } from './routes/_layout.insights'
 import { Route as LayoutInboxRouteImport } from './routes/_layout.inbox'
+import { Route as LayoutFollowUpsRouteImport } from './routes/_layout.follow-ups'
+import { Route as LayoutCrmRouteImport } from './routes/_layout.crm'
 import { Route as LayoutCampaignsRouteImport } from './routes/_layout.campaigns'
+import { Route as LayoutAiBrainRouteImport } from './routes/_layout.ai-brain'
 
 const LayoutRoute = LayoutRouteImport.update({
   id: '/_layout',
@@ -22,6 +26,11 @@ const LayoutRoute = LayoutRouteImport.update({
 const LayoutIndexRoute = LayoutIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutInsightsRoute = LayoutInsightsRouteImport.update({
@@ -34,43 +43,90 @@ const LayoutInboxRoute = LayoutInboxRouteImport.update({
   path: '/inbox',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutFollowUpsRoute = LayoutFollowUpsRouteImport.update({
+  id: '/follow-ups',
+  path: '/follow-ups',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutCrmRoute = LayoutCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutCampaignsRoute = LayoutCampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutAiBrainRoute = LayoutAiBrainRouteImport.update({
+  id: '/ai-brain',
+  path: '/ai-brain',
+  getParentRoute: () => LayoutRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
+  '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
+  '/crm': typeof LayoutCrmRoute
+  '/follow-ups': typeof LayoutFollowUpsRoute
   '/inbox': typeof LayoutInboxRoute
   '/insights': typeof LayoutInsightsRoute
+  '/settings': typeof LayoutSettingsRoute
 }
 export interface FileRoutesByTo {
+  '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
+  '/crm': typeof LayoutCrmRoute
+  '/follow-ups': typeof LayoutFollowUpsRoute
   '/inbox': typeof LayoutInboxRoute
   '/insights': typeof LayoutInsightsRoute
+  '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_layout': typeof LayoutRouteWithChildren
+  '/_layout/ai-brain': typeof LayoutAiBrainRoute
   '/_layout/campaigns': typeof LayoutCampaignsRoute
+  '/_layout/crm': typeof LayoutCrmRoute
+  '/_layout/follow-ups': typeof LayoutFollowUpsRoute
   '/_layout/inbox': typeof LayoutInboxRoute
   '/_layout/insights': typeof LayoutInsightsRoute
+  '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/campaigns' | '/inbox' | '/insights'
+  fullPaths:
+    | '/'
+    | '/ai-brain'
+    | '/campaigns'
+    | '/crm'
+    | '/follow-ups'
+    | '/inbox'
+    | '/insights'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/campaigns' | '/inbox' | '/insights' | '/'
+  to:
+    | '/ai-brain'
+    | '/campaigns'
+    | '/crm'
+    | '/follow-ups'
+    | '/inbox'
+    | '/insights'
+    | '/settings'
+    | '/'
   id:
     | '__root__'
     | '/_layout'
+    | '/_layout/ai-brain'
     | '/_layout/campaigns'
+    | '/_layout/crm'
+    | '/_layout/follow-ups'
     | '/_layout/inbox'
     | '/_layout/insights'
+    | '/_layout/settings'
     | '/_layout/'
   fileRoutesById: FileRoutesById
 }
@@ -94,6 +150,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/settings': {
+      id: '/_layout/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof LayoutSettingsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/insights': {
       id: '/_layout/insights'
       path: '/insights'
@@ -108,6 +171,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutInboxRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/follow-ups': {
+      id: '/_layout/follow-ups'
+      path: '/follow-ups'
+      fullPath: '/follow-ups'
+      preLoaderRoute: typeof LayoutFollowUpsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/crm': {
+      id: '/_layout/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof LayoutCrmRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/campaigns': {
       id: '/_layout/campaigns'
       path: '/campaigns'
@@ -115,20 +192,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutCampaignsRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/ai-brain': {
+      id: '/_layout/ai-brain'
+      path: '/ai-brain'
+      fullPath: '/ai-brain'
+      preLoaderRoute: typeof LayoutAiBrainRouteImport
+      parentRoute: typeof LayoutRoute
+    }
   }
 }
 
 interface LayoutRouteChildren {
+  LayoutAiBrainRoute: typeof LayoutAiBrainRoute
   LayoutCampaignsRoute: typeof LayoutCampaignsRoute
+  LayoutCrmRoute: typeof LayoutCrmRoute
+  LayoutFollowUpsRoute: typeof LayoutFollowUpsRoute
   LayoutInboxRoute: typeof LayoutInboxRoute
   LayoutInsightsRoute: typeof LayoutInsightsRoute
+  LayoutSettingsRoute: typeof LayoutSettingsRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
+  LayoutAiBrainRoute: LayoutAiBrainRoute,
   LayoutCampaignsRoute: LayoutCampaignsRoute,
+  LayoutCrmRoute: LayoutCrmRoute,
+  LayoutFollowUpsRoute: LayoutFollowUpsRoute,
   LayoutInboxRoute: LayoutInboxRoute,
   LayoutInsightsRoute: LayoutInsightsRoute,
+  LayoutSettingsRoute: LayoutSettingsRoute,
   LayoutIndexRoute: LayoutIndexRoute,
 }
 
@@ -141,13 +233,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Sidebar } from "@/components/app/Sidebar";
-import { Search, Bell, Plus } from "lucide-react";
+import { Search, Bell, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/_layout")({
   component: LayoutShell,
@@ -8,25 +8,34 @@ export const Route = createFileRoute("/_layout")({
 
 function LayoutShell() {
   return (
-    <div className="flex h-screen bg-background text-foreground">
+    <div className="flex h-screen bg-slate-50 text-slate-900">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 shrink-0 border-b border-border bg-card/50 backdrop-blur-xl flex items-center px-6 gap-4">
+        <header className="h-16 shrink-0 border-b border-slate-200/70 bg-white/60 backdrop-blur-xl flex items-center px-6 gap-4">
+          <button className="hidden sm:flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-slate-100 transition">
+            <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white text-[11px] font-semibold">
+              AC
+            </div>
+            <div className="text-left leading-tight">
+              <div className="text-sm font-semibold text-slate-900">Acme Furniture Co.</div>
+              <div className="text-[11px] text-slate-500">Workspace</div>
+            </div>
+            <ChevronDown className="h-4 w-4 text-slate-400" />
+          </button>
+
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               placeholder="Search leads, customers, products…"
-              className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-secondary/70 border border-transparent focus:border-ring focus:bg-card outline-none transition"
+              className="w-full pl-9 pr-3 py-2 text-sm rounded-xl bg-slate-100/80 border border-transparent focus:border-slate-300 focus:bg-white outline-none transition text-slate-900 placeholder:text-slate-400"
             />
           </div>
-          <button className="relative h-9 w-9 grid place-items-center rounded-xl hover:bg-accent transition">
-            <Bell className="h-4 w-4" />
-            <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-hot" />
+
+          <button className="relative h-9 w-9 grid place-items-center rounded-xl hover:bg-slate-100 transition">
+            <Bell className="h-4 w-4 text-slate-600" />
+            <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
           </button>
-          <button className="inline-flex items-center gap-1.5 rounded-xl bg-foreground text-background px-3.5 py-2 text-sm font-medium hover:opacity-90 transition">
-            <Plus className="h-4 w-4" /> New campaign
-          </button>
-          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-ai to-won text-background grid place-items-center text-xs font-semibold">
+          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white grid place-items-center text-xs font-semibold">
             JS
           </div>
         </header>
