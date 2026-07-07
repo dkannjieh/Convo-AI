@@ -1,186 +1,230 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Users, Flame, Clock, DollarSign, Sparkles, ShieldCheck, TrendingUp } from "lucide-react";
-import { insights, leads } from "@/lib/mock-data";
-import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowUpRight,
+  Users,
+  Flame,
+  Clock,
+  DollarSign,
+  Sparkles,
+  ShieldCheck,
+  TrendingUp,
+  Mail,
+  MessageSquare,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_layout/")({
   head: () => ({
     meta: [
       { title: "Dashboard — ConvAI" },
-      { name: "description", content: "Your AI-powered revenue command center: leads, hot opportunities, time saved, and customer LTV." },
+      {
+        name: "description",
+        content:
+          "Your AI-powered revenue command center: leads, hot opportunities, time saved, customer LTV and ROI at a glance.",
+      },
     ],
   }),
   component: Dashboard,
 });
 
+// ---------- mock data ----------
+const HOURLY_RATE = 25;
+const TIME_SAVED_HOURS = 42.7;
+const AI_REVENUE = 28940;
+const TIRE_KICKERS_HANDLED = 47;
+const TOTAL_INBOUND = 119;
+
+const insights: {
+  id: string;
+  title: string;
+  body: string;
+  cta: string;
+  tone: "blue" | "red" | "emerald";
+  icon: LucideIcon;
+}[] = [
+  {
+    id: "i1",
+    title: "12 past customers haven't bought in 6 months",
+    body: "Send a reactivation campaign with a 10% loyalty code. Projected revenue: $4,200 based on prior response rates.",
+    cta: "Launch campaign",
+    tone: "blue",
+    icon: Mail,
+  },
+  {
+    id: "i2",
+    title: "3 hot leads waiting on payment links",
+    body: "Amelia, Priya and Marcus all asked to buy in the last hour. Generate Stripe links to close today.",
+    cta: "Review leads",
+    tone: "red",
+    icon: Zap,
+  },
+  {
+    id: "i3",
+    title: "Warm leads cooling on Instagram DMs",
+    body: "8 warm leads haven't replied in 48h. Trigger a soft-nudge with free shipping to reopen the thread.",
+    cta: "Send nudge",
+    tone: "emerald",
+    icon: MessageSquare,
+  },
+];
+
+// ---------- page ----------
 function Dashboard() {
+  const timeSavedValue = Math.round(TIME_SAVED_HOURS * HOURLY_RATE);
+
   return (
     <div className="p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <div className="flex items-end justify-between mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Revenue command center</h1>
-          <p className="text-sm text-muted-foreground mt-1">Your AI closed 7 conversations and qualified 12 leads while you were away.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Revenue command center
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Your AI closed 7 conversations and qualified 12 leads while you were away.
+          </p>
         </div>
-        <div className="hidden sm:flex glass rounded-xl px-3 py-2 text-xs items-center gap-2 text-muted-foreground">
-          <span className="h-2 w-2 rounded-full bg-won" /> Live · last sync 4s ago
+        <div className="hidden sm:flex items-center gap-2 rounded-xl bg-white/70 backdrop-blur border border-slate-200/70 px-3 py-1.5 text-xs text-slate-600 shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          Live · last sync 4s ago
         </div>
       </div>
 
-      {/* Bento grid */}
       <div className="grid grid-cols-12 gap-4">
+        {/* KPI row */}
         <Stat
-          icon={<Users className="h-4 w-4" />}
+          icon={Users}
           label="Total leads"
           value="1,284"
           delta="+12.4%"
           sub="this month"
-          className="col-span-12 sm:col-span-6 lg:col-span-3"
+          accent="blue"
         />
         <Stat
-          icon={<Flame className="h-4 w-4 text-hot" />}
+          icon={Flame}
           label="Hot opportunities"
           value="38"
           delta="+9 today"
           sub="score > 80"
-          accent="hot"
-          className="col-span-12 sm:col-span-6 lg:col-span-3"
+          accent="red"
         />
         <Stat
-          icon={<Clock className="h-4 w-4 text-ai" />}
+          icon={Clock}
           label="Time saved by AI"
-          value="42.7h"
-          delta="this week"
-          sub="≈ $2,135 in ops"
-          accent="ai"
-          className="col-span-12 sm:col-span-6 lg:col-span-3"
+          value={`${TIME_SAVED_HOURS}h`}
+          delta="this month"
+          sub={`≈ $${timeSavedValue.toLocaleString()} @ $${HOURLY_RATE}/hr`}
+          accent="amber"
         />
         <Stat
-          icon={<DollarSign className="h-4 w-4 text-won" />}
-          label="Customer LTV"
+          icon={DollarSign}
+          label="Total customer LTV"
           value="$184,920"
           delta="+$12.4k"
           sub="repeat revenue"
-          accent="won"
-          className="col-span-12 sm:col-span-6 lg:col-span-3"
+          accent="emerald"
         />
 
-        {/* Tire-kicker shield */}
-        <section className="bento p-6 col-span-12 lg:col-span-7 relative overflow-hidden">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-medium text-ai">
-                <ShieldCheck className="h-3.5 w-3.5" /> AI Shield
+        {/* ROI panel */}
+        <section className="col-span-12 lg:col-span-7 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6 relative overflow-hidden">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
+            <TrendingUp className="h-3.5 w-3.5" /> ROI this month
+          </div>
+          <h3 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
+            What ConvAI made you
+          </h3>
+
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <RoiBlock
+              tone="emerald"
+              label="Revenue from AI-initiated conversations"
+              value={`$${AI_REVENUE.toLocaleString()}`}
+              foot="42 deals closed · avg $689"
+            />
+            <RoiBlock
+              tone="blue"
+              label="Value of time saved"
+              value={`$${timeSavedValue.toLocaleString()}`}
+              foot={`${TIME_SAVED_HOURS}h × $${HOURLY_RATE}/hr operator time`}
+            />
+          </div>
+
+          <div className="mt-5 rounded-xl bg-slate-50 border border-slate-200/70 p-4 flex items-center gap-4">
+            <div className="text-xs text-slate-500 uppercase tracking-wider">Combined impact</div>
+            <div className="ml-auto text-right">
+              <div className="text-2xl font-semibold tracking-tight text-slate-900">
+                ${(AI_REVENUE + timeSavedValue).toLocaleString()}
               </div>
-              <h3 className="mt-1 text-lg font-semibold tracking-tight">Tire-kickers filtered this week</h3>
-              <p className="text-sm text-muted-foreground mt-1">Low-intent chats handled automatically — your inbox stays focused on buyers.</p>
-            </div>
-            <div className="text-right">
-              <div className="text-3xl font-semibold tracking-tight">47</div>
-              <div className="text-xs text-muted-foreground">of 119 inbound</div>
+              <div className="text-xs text-emerald-600 font-medium">9.4× return on ConvAI</div>
             </div>
           </div>
 
-          <div className="mt-6">
-            <div className="h-3 w-full rounded-full bg-secondary overflow-hidden flex">
-              <div className="h-full bg-won" style={{ width: "32%" }} />
-              <div className="h-full bg-warm" style={{ width: "28%" }} />
-              <div className="h-full bg-cold" style={{ width: "16%" }} />
-              <div className="h-full bg-muted-foreground/30" style={{ width: "24%" }} />
+          <div className="absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-emerald-200/40 blur-3xl pointer-events-none" />
+        </section>
+
+        {/* Tire-kicker filtering */}
+        <section className="col-span-12 lg:col-span-5 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6 relative overflow-hidden">
+          <div className="flex items-center gap-2 text-xs font-medium text-blue-600">
+            <ShieldCheck className="h-3.5 w-3.5" /> AI Shield
+          </div>
+          <h3 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
+            Tire-kickers handled automatically
+          </h3>
+          <p className="text-sm text-slate-500 mt-1">
+            Low-intent chats the AI qualified and closed out — your inbox stays focused on buyers.
+          </p>
+
+          <div className="mt-5 flex items-end justify-between">
+            <div>
+              <div className="text-4xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                {TIRE_KICKERS_HANDLED}
+              </div>
+              <div className="text-xs text-slate-500 mt-1">
+                of {TOTAL_INBOUND} inbound this week
+              </div>
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-3 text-[11px]">
-              <Legend color="bg-won" label="Customers" value="38" />
-              <Legend color="bg-warm" label="Warm" value="33" />
-              <Legend color="bg-cold" label="Cold" value="19" />
-              <Legend color="bg-muted-foreground/30" label="Tire-kickers" value="29" />
+            <div className="text-right text-xs">
+              <div className="text-slate-500">Deflection rate</div>
+              <div className="text-lg font-semibold text-blue-600">
+                {Math.round((TIRE_KICKERS_HANDLED / TOTAL_INBOUND) * 100)}%
+              </div>
             </div>
           </div>
 
-          <div className="absolute -right-16 -bottom-16 h-56 w-56 rounded-full bg-gradient-to-br from-ai/10 to-transparent blur-2xl pointer-events-none" />
+          <div className="mt-5 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+            <div className="h-full bg-emerald-500" style={{ width: "32%" }} />
+            <div className="h-full bg-amber-400" style={{ width: "28%" }} />
+            <div className="h-full bg-blue-400" style={{ width: "16%" }} />
+            <div className="h-full bg-slate-300" style={{ width: "24%" }} />
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px]">
+            <Legend color="bg-emerald-500" label="Customers" value="38" />
+            <Legend color="bg-amber-400" label="Warm" value="33" />
+            <Legend color="bg-blue-400" label="Cold" value="19" />
+            <Legend color="bg-slate-300" label="Tire-kickers" value="29" />
+          </div>
         </section>
 
         {/* AI Insights */}
-        <section className="bento p-6 col-span-12 lg:col-span-5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-medium text-ai">
-              <Sparkles className="h-3.5 w-3.5" /> AI Insights
-            </div>
-            <Link to="/insights" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5">
-              View all <ArrowUpRight className="h-3 w-3" />
-            </Link>
-          </div>
-          <h3 className="mt-1 text-lg font-semibold tracking-tight">Suggested actions</h3>
-          <div className="mt-4 space-y-3">
-            {insights.map((i) => (
-              <div key={i.id} className="group rounded-xl border border-border p-4 hover:border-ring/40 hover:bg-accent/40 transition">
-                <div className="flex items-start gap-3">
-                  <div className={`h-8 w-8 grid place-items-center rounded-lg shrink-0 ${
-                    i.tone === "ai" ? "bg-ai/10 text-ai" : i.tone === "hot" ? "bg-hot/10 text-hot" : "bg-won/10 text-won"
-                  }`}>
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium leading-snug">{i.title}</div>
-                    <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{i.body}</div>
-                    <button className="mt-2 text-xs font-medium text-foreground inline-flex items-center gap-1 group-hover:gap-1.5 transition-all">
-                      {i.cta} <ArrowUpRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Hottest leads */}
-        <section className="bento p-6 col-span-12 lg:col-span-8">
+        <section className="col-span-12 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold tracking-tight">Hottest leads right now</h3>
-            <Link to="/inbox" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5">
-              Open inbox <ArrowUpRight className="h-3 w-3" />
-            </Link>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-blue-600">
+                <Sparkles className="h-3.5 w-3.5" /> AI Insights
+              </div>
+              <h3 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
+                Suggested actions
+              </h3>
+            </div>
+            <button className="text-xs text-slate-500 hover:text-slate-900 inline-flex items-center gap-0.5 transition">
+              View all <ArrowUpRight className="h-3 w-3" />
+            </button>
           </div>
-          <div className="space-y-2">
-            {leads.filter((l) => l.score >= 60).slice(0, 5).map((l) => (
-              <Link
-                key={l.id}
-                to="/inbox"
-                search={{ id: l.id }}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-accent transition group"
-              >
-                <Avatar initials={l.avatar} score={l.score} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium truncate">{l.name}</span>
-                    <ChannelIcon channel={l.channel} className="h-3 w-3 text-muted-foreground" />
-                    <StatusBadge status={l.status} />
-                  </div>
-                  <div className="text-xs text-muted-foreground truncate mt-0.5">{l.lastMessage} · {l.product}</div>
-                </div>
-                <ScoreBar score={l.score} />
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition" />
-              </Link>
-            ))}
-          </div>
-        </section>
 
-        {/* Revenue chart */}
-        <section className="bento p-6 col-span-12 lg:col-span-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-won">
-            <TrendingUp className="h-3.5 w-3.5" /> Revenue
-          </div>
-          <h3 className="mt-1 text-lg font-semibold tracking-tight">AI-attributed</h3>
-          <div className="text-3xl font-semibold tracking-tight mt-3">$42,180</div>
-          <div className="text-xs text-muted-foreground">+18.2% vs last month</div>
-          <Sparkline />
-          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded-lg bg-secondary/70 p-3">
-              <div className="text-muted-foreground">Closed by AI</div>
-              <div className="text-foreground font-semibold mt-1">$28,940</div>
-            </div>
-            <div className="rounded-lg bg-secondary/70 p-3">
-              <div className="text-muted-foreground">Assisted</div>
-              <div className="text-foreground font-semibold mt-1">$13,240</div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {insights.map((i) => (
+              <InsightCard key={i.id} insight={i} />
+            ))}
           </div>
         </section>
       </div>
@@ -188,19 +232,77 @@ function Dashboard() {
   );
 }
 
-function Stat({ icon, label, value, delta, sub, accent, className = "" }: {
-  icon: React.ReactNode; label: string; value: string; delta: string; sub: string;
-  accent?: "hot" | "ai" | "won"; className?: string;
+// ---------- pieces ----------
+type Accent = "blue" | "red" | "emerald" | "amber";
+
+const accentText: Record<Accent, string> = {
+  blue: "text-blue-600",
+  red: "text-red-600",
+  emerald: "text-emerald-600",
+  amber: "text-amber-600",
+};
+const accentBg: Record<Accent, string> = {
+  blue: "bg-blue-50 text-blue-600",
+  red: "bg-red-50 text-red-600",
+  emerald: "bg-emerald-50 text-emerald-600",
+  amber: "bg-amber-50 text-amber-600",
+};
+
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  delta,
+  sub,
+  accent,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  delta: string;
+  sub: string;
+  accent: Accent;
 }) {
-  const accentCls = accent === "hot" ? "text-hot" : accent === "ai" ? "text-ai" : accent === "won" ? "text-won" : "text-muted-foreground";
   return (
-    <div className={`bento p-5 ${className}`}>
+    <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-5">
       <div className="flex items-center justify-between">
-        <div className="h-8 w-8 rounded-lg bg-secondary grid place-items-center">{icon}</div>
-        <span className={`text-xs font-medium ${accentCls}`}>{delta}</span>
+        <div className={`h-9 w-9 rounded-xl grid place-items-center ${accentBg[accent]}`}>
+          <Icon className="h-4 w-4" />
+        </div>
+        <span className={`text-xs font-medium ${accentText[accent]}`}>{delta}</span>
       </div>
-      <div className="mt-4 text-2xl font-semibold tracking-tight">{value}</div>
-      <div className="text-xs text-muted-foreground mt-0.5">{label} · <span className="text-foreground/50">{sub}</span></div>
+      <div className="mt-4 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </div>
+      <div className="text-xs text-slate-500 mt-1">
+        {label} · <span className="text-slate-400">{sub}</span>
+      </div>
+    </div>
+  );
+}
+
+function RoiBlock({
+  tone,
+  label,
+  value,
+  foot,
+}: {
+  tone: Accent;
+  label: string;
+  value: string;
+  foot: string;
+}) {
+  const ring =
+    tone === "emerald"
+      ? "from-emerald-50 to-white ring-emerald-100"
+      : "from-blue-50 to-white ring-blue-100";
+  return (
+    <div className={`rounded-xl bg-gradient-to-br ${ring} ring-1 p-4`}>
+      <div className="text-xs text-slate-500 leading-snug">{label}</div>
+      <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </div>
+      <div className={`text-[11px] mt-1 font-medium ${accentText[tone]}`}>{foot}</div>
     </div>
   );
 }
@@ -209,50 +311,38 @@ function Legend({ color, label, value }: { color: string; label: string; value: 
   return (
     <div className="flex items-center gap-1.5">
       <span className={`h-2 w-2 rounded-full ${color}`} />
-      <span className="text-muted-foreground">{label}</span>
-      <span className="ml-auto font-medium">{value}</span>
+      <span className="text-slate-500">{label}</span>
+      <span className="ml-auto font-medium text-slate-700 tabular-nums">{value}</span>
     </div>
   );
 }
 
-function Avatar({ initials, score }: { initials: string; score: number }) {
-  const ring = score >= 80 ? "ring-hot/40" : score >= 60 ? "ring-warm/40" : "ring-border";
+function InsightCard({
+  insight,
+}: {
+  insight: {
+    title: string;
+    body: string;
+    cta: string;
+    tone: "blue" | "red" | "emerald";
+    icon: LucideIcon;
+  };
+}) {
+  const Icon = insight.icon;
   return (
-    <div className={`h-10 w-10 rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-background grid place-items-center text-xs font-semibold ring-2 ${ring}`}>
-      {initials}
-    </div>
-  );
-}
-
-function ScoreBar({ score }: { score: number }) {
-  const color = score >= 80 ? "bg-hot" : score >= 60 ? "bg-warm" : score >= 40 ? "bg-cold" : "bg-muted-foreground/40";
-  return (
-    <div className="hidden sm:flex items-center gap-2">
-      <div className="w-20 h-1.5 bg-secondary rounded-full overflow-hidden">
-        <div className={`h-full ${color}`} style={{ width: `${score}%` }} />
+    <div className="group rounded-xl border border-slate-200 bg-slate-50/60 p-4 hover:border-slate-300 hover:bg-white hover:shadow-sm transition">
+      <div className={`h-9 w-9 rounded-xl grid place-items-center ${accentBg[insight.tone]}`}>
+        <Icon className="h-4 w-4" />
       </div>
-      <span className="text-xs tabular-nums w-7 text-right text-muted-foreground">{score}</span>
+      <div className="mt-3 text-sm font-medium leading-snug text-slate-900">
+        {insight.title}
+      </div>
+      <div className="text-xs text-slate-500 mt-1.5 leading-relaxed">{insight.body}</div>
+      <button
+        className={`mt-3 inline-flex items-center gap-1 text-xs font-medium ${accentText[insight.tone]} group-hover:gap-1.5 transition-all`}
+      >
+        {insight.cta} <ArrowUpRight className="h-3 w-3" />
+      </button>
     </div>
-  );
-}
-
-function Sparkline() {
-  const points = [10, 14, 12, 18, 22, 19, 26, 24, 30, 28, 34, 38];
-  const max = Math.max(...points);
-  const w = 240, h = 64;
-  const step = w / (points.length - 1);
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"} ${i * step} ${h - (p / max) * h}`).join(" ");
-  const area = `${path} L ${w} ${h} L 0 ${h} Z`;
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="mt-3 w-full h-16">
-      <defs>
-        <linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--won)" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="var(--won)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill="url(#g)" />
-      <path d={path} fill="none" stroke="var(--won)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
