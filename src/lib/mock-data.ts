@@ -232,7 +232,19 @@ export const leads: Lead[] = [
     lastMessage: "Loving the sofa, thinking about an espresso machine next.",
     lastAt: "3h",
     unread: 0,
-    crm: { budget: "$800 – $1,400", timeline: "Next month", drivers: ["Brand trust", "Repeat buyer"], roadblocks: [], ltv: 7800 },
+    crm: {
+      budget: "$800 – $1,400",
+      timeline: "Next month",
+      drivers: ["Brand trust", "Repeat buyer"],
+      roadblocks: [],
+      ltv: 7800,
+      scoreBreakdown: [
+        { label: "Existing customer — LTV $7.8k", delta: 40, tone: "won" },
+        { label: "Positive sentiment: 'loving the sofa'", delta: 24, tone: "won" },
+        { label: "Cross-sell interest: espresso machine", delta: 22, tone: "won" },
+        { label: "Timeline: next month", delta: 14, tone: "warm" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "Loving the sofa, thinking about an espresso machine next.", at: "Yesterday" },
       { id: "m2", from: "ai", text: "So happy to hear that! Based on your taste I'd suggest the Breville Oracle Touch — fully automatic, café-quality. Want me to set one aside?", at: "Yesterday" },
