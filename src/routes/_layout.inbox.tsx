@@ -367,21 +367,60 @@ function InboxPage() {
         </div>
 
         <div className="p-5 space-y-4">
-          <CrmRow icon={<Wallet className="h-3.5 w-3.5" />} label="Budget" value={active.crm.budget} />
-          <CrmRow icon={<Clock3 className="h-3.5 w-3.5" />} label="Timeline" value={active.crm.timeline} />
+          <CrmRow icon={<Wallet className="h-3.5 w-3.5" />} label="Estimated budget" value={active.crm.budget} />
+          <CrmRow icon={<Clock3 className="h-3.5 w-3.5" />} label="Buying timeline" value={active.crm.timeline} />
           <CrmRow icon={<Wallet className="h-3.5 w-3.5 text-won" />} label="Customer LTV" value={`$${active.crm.ltv.toLocaleString()}`} />
 
-          <CrmList icon={<ThumbsUp className="h-3.5 w-3.5 text-won" />} label="Drivers" items={active.crm.drivers} tone="won" />
-          <CrmList icon={<ShieldAlert className="h-3.5 w-3.5 text-hot" />} label="Roadblocks" items={active.crm.roadblocks} tone="hot" />
+          <CrmList icon={<ThumbsUp className="h-3.5 w-3.5 text-won" />} label="Preferences" items={active.crm.drivers} tone="won" />
+          <CrmList icon={<ShieldAlert className="h-3.5 w-3.5 text-hot" />} label="Objections" items={active.crm.roadblocks} tone="hot" />
+        </div>
+
+        {/* Explainable score breakdown */}
+        <div className="px-5 pb-5">
+          <div className="rounded-2xl border border-border bg-secondary/40 p-4">
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-ai" />
+              <span className="font-medium text-foreground">Why this score?</span>
+              <span className="ml-auto tabular-nums text-foreground font-semibold">{active.score}<span className="text-muted-foreground font-normal">/100</span></span>
+            </div>
+            <ul className="mt-3 space-y-2">
+              {active.crm.scoreBreakdown.map((r, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs">
+                  <span className={`mt-0.5 inline-flex h-4 min-w-8 px-1 items-center justify-center rounded-md text-[10px] font-semibold tabular-nums ring-1 ${
+                    r.delta >= 0
+                      ? "bg-won/10 text-won ring-won/25"
+                      : "bg-hot/10 text-hot ring-hot/25"
+                  }`}>
+                    {r.delta >= 0 ? `+${r.delta}` : r.delta}
+                  </span>
+                  <span className="text-foreground/85 leading-snug">{r.label}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 pt-3 border-t border-border text-[10px] text-muted-foreground">
+              Auto-generated from the last {active.messages.length} messages. Re-scores in real time.
+            </div>
+          </div>
         </div>
 
         <div className="mt-auto p-5 border-t border-border space-y-2">
-          <button onClick={simulateCheckoutSync} className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-foreground text-background py-2.5 text-sm font-medium hover:opacity-90 transition">
-            <ShoppingBag className="h-4 w-4" /> Simulate checkout
+          <button className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ai text-background py-2.5 text-sm font-semibold hover:opacity-90 transition shadow-[0_8px_24px_-12px_rgba(59,130,246,0.6)]">
+            <Link2 className="h-4 w-4" /> Generate payment link
           </button>
-          <button className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-secondary text-foreground py-2.5 text-sm font-medium hover:bg-accent transition">
-            <Target className="h-4 w-4" /> Add to campaign
+          <button
+            onClick={simulateCheckoutSync}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-won text-background py-2.5 text-sm font-semibold hover:opacity-90 transition"
+          >
+            <CheckCircle2 className="h-4 w-4" /> Mark as won
           </button>
+          <div className="flex gap-2 pt-1">
+            <button className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-secondary text-foreground py-2 text-xs font-medium hover:bg-accent transition">
+              <ShoppingBag className="h-3.5 w-3.5" /> Checkout
+            </button>
+            <button className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-secondary text-foreground py-2 text-xs font-medium hover:bg-accent transition">
+              <Target className="h-3.5 w-3.5" /> Campaign
+            </button>
+          </div>
         </div>
       </aside>
     </div>
