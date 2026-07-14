@@ -149,6 +149,12 @@ export const leads: Lead[] = [
       drivers: ["Picture quality", "Gaming 120Hz"],
       roadblocks: ["Needs wall mount included"],
       ltv: 2100,
+      scoreBreakdown: [
+        { label: "Budget range disclosed: $1.8k–$2.2k", delta: 24, tone: "won" },
+        { label: "Specific model interest (LG C3 OLED)", delta: 20, tone: "won" },
+        { label: "Timeline soft: 2–3 weeks", delta: 12, tone: "warm" },
+        { label: "Objection: wants mount bundled", delta: -6, tone: "warm" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Hey saw your reel on the C3 OLED", at: "09:40" },
