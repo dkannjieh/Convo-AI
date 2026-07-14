@@ -14,6 +14,7 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
+  Headphones, Eye,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
@@ -230,17 +231,37 @@ function InboxPage() {
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={() => setAiOn(!aiOn)} className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
-              aiOn ? "bg-ai/10 text-ai ring-ai/20" : "bg-secondary text-muted-foreground ring-border"
-            }`}>
-              {aiOn ? <Bot className="h-3.5 w-3.5" /> : <User className="h-3.5 w-3.5" />}
-              {aiOn ? "AI Replying" : "Human Mode"}
+            <button
+              onClick={() => setAiOn(!aiOn)}
+              aria-pressed={!aiOn}
+              className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
+                aiOn ? "bg-ai/10 text-ai ring-ai/20 hover:bg-ai/15" : "bg-hot/10 text-hot ring-hot/25 hover:bg-hot/15"
+              }`}
+              title={aiOn ? "AI is replying. Click to take over as a human." : "You are replying. Click to hand back to AI."}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${aiOn ? "bg-ai animate-pulse" : "bg-hot"}`} />
+              {aiOn ? <Bot className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
+              {aiOn ? "Human Takeover" : "Human Mode · On"}
             </button>
             <button className="inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
               <CheckCircle2 className="h-3.5 w-3.5" /> Mark won
             </button>
           </div>
         </header>
+
+        {/* Customer-facing preview strip — always shows the "Talk to a real person" affordance the lead sees */}
+        <div className="border-b border-border bg-ai-soft/40 px-5 py-2 flex items-center gap-2 text-[11px]">
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            <Eye className="h-3 w-3" /> Customer sees:
+          </span>
+          <button
+            onClick={() => setAiOn(false)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-card ring-1 ring-border px-2.5 py-1 font-medium text-foreground hover:ring-ai/40 hover:text-ai transition"
+          >
+            <Headphones className="h-3 w-3" /> Talk to a real person
+          </button>
+          <span className="text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
+        </div>
 
         <div className="flex-1 overflow-auto p-6 space-y-4">
           {active.messages.map((m) => (
