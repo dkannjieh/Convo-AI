@@ -261,7 +261,18 @@ export const leads: Lead[] = [
     lastMessage: "Maybe next quarter",
     lastAt: "1d",
     unread: 0,
-    crm: { budget: "Unknown", timeline: "Q2", drivers: ["Aesthetic"], roadblocks: ["No budget yet"], ltv: 0 },
+    crm: {
+      budget: "Unknown",
+      timeline: "Q2",
+      drivers: ["Aesthetic"],
+      roadblocks: ["No budget yet"],
+      ltv: 0,
+      scoreBreakdown: [
+        { label: "Price pushback: 'but pricey'", delta: -10, tone: "warm" },
+        { label: "Timeline distant: next quarter", delta: -12, tone: "cold" },
+        { label: "Style interest recorded", delta: 10, tone: "warm" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "Cute sectional but pricey", at: "Mon" },
       { id: "m2", from: "ai", text: "Totally fair. We do offer 0% financing over 12 months — would that change things?", at: "Mon" },
