@@ -14,6 +14,7 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
+  Headphones, Eye,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
