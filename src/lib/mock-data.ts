@@ -49,6 +49,7 @@ export interface Lead {
     drivers: string[];
     roadblocks: string[];
     ltv: number;
+    scoreBreakdown: { label: string; delta: number; tone: "won" | "warm" | "hot" | "cold" }[];
   };
   messages: Message[];
 }
