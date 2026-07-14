@@ -117,6 +117,12 @@ export const leads: Lead[] = [
       drivers: ["Comfort", "Premium leather", "Fast delivery"],
       roadblocks: ["Wants free delivery", "Comparing to West Elm"],
       ltv: 3200,
+      scoreBreakdown: [
+        { label: "Budget confirmed: $2.8k–$3.4k", delta: 30, tone: "won" },
+        { label: "Urgency: needs delivery by Friday", delta: 28, tone: "hot" },
+        { label: "Specific product interest (Milano 3-seater)", delta: 22, tone: "won" },
+        { label: "Comparing competitor (West Elm)", delta: -8, tone: "warm" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Hi, is the Milano sofa still in stock?", at: "10:02" },
