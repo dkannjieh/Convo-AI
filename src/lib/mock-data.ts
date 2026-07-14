@@ -179,6 +179,12 @@ export const leads: Lead[] = [
       drivers: ["Quiet operation", "Stainless tub"],
       roadblocks: [],
       ltv: 1200,
+      scoreBreakdown: [
+        { label: "Explicit buy intent: 'ready to order'", delta: 34, tone: "won" },
+        { label: "Timeline: today", delta: 26, tone: "hot" },
+        { label: "Budget matched: $1.2k", delta: 20, tone: "won" },
+        { label: "No objections raised", delta: 8, tone: "won" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Looking for the quietest dishwasher under $1500", at: "08:11" },
