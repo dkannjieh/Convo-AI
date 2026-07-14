@@ -49,6 +49,7 @@ export interface Lead {
     drivers: string[];
     roadblocks: string[];
     ltv: number;
+    scoreBreakdown: { label: string; delta: number; tone: "won" | "warm" | "hot" | "cold" }[];
   };
   messages: Message[];
 }
@@ -116,6 +117,12 @@ export const leads: Lead[] = [
       drivers: ["Comfort", "Premium leather", "Fast delivery"],
       roadblocks: ["Wants free delivery", "Comparing to West Elm"],
       ltv: 3200,
+      scoreBreakdown: [
+        { label: "Budget confirmed: $2.8k–$3.4k", delta: 30, tone: "won" },
+        { label: "Urgency: needs delivery by Friday", delta: 28, tone: "hot" },
+        { label: "Specific product interest (Milano 3-seater)", delta: 22, tone: "won" },
+        { label: "Comparing competitor (West Elm)", delta: -8, tone: "warm" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Hi, is the Milano sofa still in stock?", at: "10:02" },
@@ -142,6 +149,12 @@ export const leads: Lead[] = [
       drivers: ["Picture quality", "Gaming 120Hz"],
       roadblocks: ["Needs wall mount included"],
       ltv: 2100,
+      scoreBreakdown: [
+        { label: "Budget range disclosed: $1.8k–$2.2k", delta: 24, tone: "won" },
+        { label: "Specific model interest (LG C3 OLED)", delta: 20, tone: "won" },
+        { label: "Timeline soft: 2–3 weeks", delta: 12, tone: "warm" },
+        { label: "Objection: wants mount bundled", delta: -6, tone: "warm" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Hey saw your reel on the C3 OLED", at: "09:40" },
@@ -166,6 +179,12 @@ export const leads: Lead[] = [
       drivers: ["Quiet operation", "Stainless tub"],
       roadblocks: [],
       ltv: 1200,
+      scoreBreakdown: [
+        { label: "Explicit buy intent: 'ready to order'", delta: 34, tone: "won" },
+        { label: "Timeline: today", delta: 26, tone: "hot" },
+        { label: "Budget matched: $1.2k", delta: 20, tone: "won" },
+        { label: "No objections raised", delta: 8, tone: "won" },
+      ],
     },
     messages: [
       { id: "m1", from: "lead", text: "Looking for the quietest dishwasher under $1500", at: "08:11" },
@@ -184,7 +203,18 @@ export const leads: Lead[] = [
     lastMessage: "Just looking around",
     lastAt: "1h",
     unread: 0,
-    crm: { budget: "Unknown", timeline: "No urgency", drivers: ["Curious"], roadblocks: ["No real intent"], ltv: 0 },
+    crm: {
+      budget: "Unknown",
+      timeline: "No urgency",
+      drivers: ["Curious"],
+      roadblocks: ["No real intent"],
+      ltv: 0,
+      scoreBreakdown: [
+        { label: "Vague ask: 'cheapest tv'", delta: 6, tone: "cold" },
+        { label: "No budget or timeline shared", delta: -18, tone: "cold" },
+        { label: "Disengaged reply: 'just looking'", delta: -14, tone: "cold" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "what's your cheapest tv", at: "07:30" },
       { id: "m2", from: "ai", text: "We have entry-level 4K TVs starting at $329. Looking for a specific size or room?", at: "07:30" },
@@ -202,7 +232,19 @@ export const leads: Lead[] = [
     lastMessage: "Loving the sofa, thinking about an espresso machine next.",
     lastAt: "3h",
     unread: 0,
-    crm: { budget: "$800 – $1,400", timeline: "Next month", drivers: ["Brand trust", "Repeat buyer"], roadblocks: [], ltv: 7800 },
+    crm: {
+      budget: "$800 – $1,400",
+      timeline: "Next month",
+      drivers: ["Brand trust", "Repeat buyer"],
+      roadblocks: [],
+      ltv: 7800,
+      scoreBreakdown: [
+        { label: "Existing customer — LTV $7.8k", delta: 40, tone: "won" },
+        { label: "Positive sentiment: 'loving the sofa'", delta: 24, tone: "won" },
+        { label: "Cross-sell interest: espresso machine", delta: 22, tone: "won" },
+        { label: "Timeline: next month", delta: 14, tone: "warm" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "Loving the sofa, thinking about an espresso machine next.", at: "Yesterday" },
       { id: "m2", from: "ai", text: "So happy to hear that! Based on your taste I'd suggest the Breville Oracle Touch — fully automatic, café-quality. Want me to set one aside?", at: "Yesterday" },
@@ -219,7 +261,18 @@ export const leads: Lead[] = [
     lastMessage: "Maybe next quarter",
     lastAt: "1d",
     unread: 0,
-    crm: { budget: "Unknown", timeline: "Q2", drivers: ["Aesthetic"], roadblocks: ["No budget yet"], ltv: 0 },
+    crm: {
+      budget: "Unknown",
+      timeline: "Q2",
+      drivers: ["Aesthetic"],
+      roadblocks: ["No budget yet"],
+      ltv: 0,
+      scoreBreakdown: [
+        { label: "Price pushback: 'but pricey'", delta: -10, tone: "warm" },
+        { label: "Timeline distant: next quarter", delta: -12, tone: "cold" },
+        { label: "Style interest recorded", delta: 10, tone: "warm" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "Cute sectional but pricey", at: "Mon" },
       { id: "m2", from: "ai", text: "Totally fair. We do offer 0% financing over 12 months — would that change things?", at: "Mon" },
