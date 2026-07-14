@@ -203,7 +203,18 @@ export const leads: Lead[] = [
     lastMessage: "Just looking around",
     lastAt: "1h",
     unread: 0,
-    crm: { budget: "Unknown", timeline: "No urgency", drivers: ["Curious"], roadblocks: ["No real intent"], ltv: 0 },
+    crm: {
+      budget: "Unknown",
+      timeline: "No urgency",
+      drivers: ["Curious"],
+      roadblocks: ["No real intent"],
+      ltv: 0,
+      scoreBreakdown: [
+        { label: "Vague ask: 'cheapest tv'", delta: 6, tone: "cold" },
+        { label: "No budget or timeline shared", delta: -18, tone: "cold" },
+        { label: "Disengaged reply: 'just looking'", delta: -14, tone: "cold" },
+      ],
+    },
     messages: [
       { id: "m1", from: "lead", text: "what's your cheapest tv", at: "07:30" },
       { id: "m2", from: "ai", text: "We have entry-level 4K TVs starting at $329. Looking for a specific size or room?", at: "07:30" },
