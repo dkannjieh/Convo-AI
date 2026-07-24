@@ -402,12 +402,12 @@ function KPI({
   label: string;
   value: string;
   delta: string;
-  accent?: "emerald" | "indigo";
+  accent?: "emerald" | "blue";
 }) {
   const acc =
-    accent === "emerald" ? "text-emerald-600" : accent === "indigo" ? "text-indigo-600" : "text-slate-500";
+    accent === "emerald" ? "text-emerald-600" : accent === "blue" ? "text-blue-600" : "text-slate-500";
   return (
-    <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="col-span-6 lg:col-span-3 bento p-5">
       <div className="flex items-center justify-between">
         <div className="h-8 w-8 rounded-lg bg-slate-100 grid place-items-center">{icon}</div>
         <span className={`text-xs font-medium ${acc}`}>{delta}</span>
