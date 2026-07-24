@@ -73,7 +73,7 @@ function OnboardingWizard() {
         {/* Brand */}
         <div className="mb-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br bg-slate-900 grid place-items-center text-white text-xs font-semibold">
+            <div className="h-8 w-8 rounded-lg bg-slate-900 grid place-items-center text-white text-xs font-semibold">
               AC
             </div>
             <span className="text-sm font-semibold text-slate-900">ConvAI</span>
@@ -173,7 +173,7 @@ function OnboardingWizard() {
           ) : (
             <button
               onClick={finish}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r bg-slate-900 text-white text-sm font-semibold hover:opacity-95 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:opacity-95 transition shadow-sm"
             >
               <Sparkles className="h-4 w-4" />
               Launch workspace
