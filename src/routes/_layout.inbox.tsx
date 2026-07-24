@@ -167,7 +167,7 @@ function InboxPage() {
   return (
     <div className="flex h-full">
       {/* Lead list */}
-      <aside className="w-80 shrink-0 border-r border-border bg-card/40 flex flex-col">
+      <aside className="w-72 xl:w-80 shrink-0 border-r border-border bg-card/40 flex flex-col">
         <div className="p-4 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground mb-2">Inbox · {filtered.length}</div>
           <div className="flex gap-1 p-1 bg-secondary rounded-xl text-xs">
@@ -321,7 +321,7 @@ function InboxPage() {
       </section>
 
       {/* CRM pane */}
-      <aside className="hidden xl:flex w-80 shrink-0 border-l border-border bg-card/40 flex-col overflow-auto">
+      <aside className="hidden xl:flex w-72 2xl:w-80 shrink-0 border-l border-border bg-card/40 flex-col overflow-auto">
         <div className="p-5 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground">Lead intelligence</div>
           <div className="mt-1 flex items-baseline gap-2">
