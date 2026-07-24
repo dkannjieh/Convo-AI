@@ -73,7 +73,7 @@ function OnboardingWizard() {
         {/* Brand */}
         <div className="mb-8 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white text-xs font-semibold">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br bg-slate-900 grid place-items-center text-white text-xs font-semibold">
               AC
             </div>
             <span className="text-sm font-semibold text-slate-900">ConvAI</span>
@@ -173,7 +173,7 @@ function OnboardingWizard() {
           ) : (
             <button
               onClick={finish}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white text-sm font-semibold hover:opacity-95 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r bg-slate-900 text-white text-sm font-semibold hover:opacity-95 transition shadow-sm"
             >
               <Sparkles className="h-4 w-4" />
               Launch workspace
@@ -199,7 +199,7 @@ function StepBusiness({
 }) {
   return (
     <div>
-      <div className="flex items-center gap-2 text-xs font-medium text-indigo-600 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-xs font-medium text-blue-600 uppercase tracking-wider">
         <Store className="h-3.5 w-3.5" />
         Step 1 of 4
       </div>
@@ -260,12 +260,12 @@ function StepChannels({
   }[] = [
     { key: "whatsapp", name: "WhatsApp Business", desc: "Auto-reply to DMs and product questions.", icon: MessageCircle, tint: "text-emerald-600 bg-emerald-50" },
     { key: "instagram", name: "Instagram", desc: "Handle story replies, DMs, and comments.", icon: Instagram, tint: "text-pink-600 bg-pink-50" },
-    { key: "email", name: "Email", desc: "Forward sales@ and let AI qualify inbound.", icon: Mail, tint: "text-indigo-600 bg-indigo-50" },
+    { key: "email", name: "Email", desc: "Forward sales@ and let AI qualify inbound.", icon: Mail, tint: "text-blue-600 bg-blue-50" },
   ];
 
   return (
     <div>
-      <div className="flex items-center gap-2 text-xs font-medium text-indigo-600 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-xs font-medium text-blue-600 uppercase tracking-wider">
         <Zap className="h-3.5 w-3.5" />
         Step 2 of 4
       </div>
@@ -335,7 +335,7 @@ function StepCatalog({
 }) {
   return (
     <div>
-      <div className="flex items-center gap-2 text-xs font-medium text-indigo-600 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-xs font-medium text-blue-600 uppercase tracking-wider">
         <ClipboardPaste className="h-3.5 w-3.5" />
         Step 3 of 4
       </div>
@@ -428,7 +428,7 @@ function StepPersona({ persona, setPersona }: { persona: Persona; setPersona: (p
 
   return (
     <div>
-      <div className="flex items-center gap-2 text-xs font-medium text-indigo-600 uppercase tracking-wider">
+      <div className="flex items-center gap-2 text-xs font-medium text-blue-600 uppercase tracking-wider">
         <Sparkles className="h-3.5 w-3.5" />
         Step 4 of 4
       </div>
