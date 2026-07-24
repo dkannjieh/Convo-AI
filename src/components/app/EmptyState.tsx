@@ -11,9 +11,9 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, eyebrow, title, description, cta }: EmptyStateProps) {
   return (
     <div className="p-6 lg:p-10 max-w-[1400px] mx-auto">
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 backdrop-blur-sm p-12 lg:p-16 flex flex-col items-center text-center min-h-[70vh] justify-center">
+      <div className="bento p-12 lg:p-16 border-dashed flex flex-col items-center text-center min-h-[70vh] justify-center">
         <div className="relative">
-          <div className="absolute inset-0 blur-2xl bg-gradient-to-br from-indigo-200 to-violet-200 opacity-70" />
+          <div className="absolute inset-0 blur-2xl bg-gradient-to-br from-blue-200 to-emerald-200 opacity-70" />
           <div className="relative h-16 w-16 rounded-2xl bg-slate-900 text-white grid place-items-center shadow-lg">
             <Icon className="h-7 w-7" />
           </div>

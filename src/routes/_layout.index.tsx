@@ -74,7 +74,7 @@ function Dashboard() {
   const timeSavedValue = Math.round(TIME_SAVED_HOURS * HOURLY_RATE);
 
   return (
-    <div className="p-6 lg:p-8 max-w-[1400px] mx-auto">
+    <div className="p-4 md:p-6 lg:p-8 max-w-[1400px] mx-auto">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
@@ -126,7 +126,7 @@ function Dashboard() {
         />
 
         {/* ROI panel */}
-        <section className="col-span-12 lg:col-span-7 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6 relative overflow-hidden">
+        <section className="col-span-12 lg:col-span-7 bento p-6 relative overflow-hidden">
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-600">
             <TrendingUp className="h-3.5 w-3.5" /> ROI this month
           </div>
@@ -163,7 +163,7 @@ function Dashboard() {
         </section>
 
         {/* Tire-kicker filtering */}
-        <section className="col-span-12 lg:col-span-5 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6 relative overflow-hidden">
+        <section className="col-span-12 lg:col-span-5 bento p-6 relative overflow-hidden">
           <div className="flex items-center gap-2 text-xs font-medium text-blue-600">
             <ShieldCheck className="h-3.5 w-3.5" /> AI Shield
           </div>
@@ -206,7 +206,7 @@ function Dashboard() {
         </section>
 
         {/* AI Insights */}
-        <section className="col-span-12 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-6">
+        <section className="col-span-12 bento p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-2 text-xs font-medium text-blue-600">
@@ -264,7 +264,7 @@ function Stat({
   accent: Accent;
 }) {
   return (
-    <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-2xl bg-white border border-slate-200/70 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] p-5">
+    <div className="col-span-6 lg:col-span-3 bento p-5">
       <div className="flex items-center justify-between">
         <div className={`h-9 w-9 rounded-xl grid place-items-center ${accentBg[accent]}`}>
           <Icon className="h-4 w-4" />

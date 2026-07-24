@@ -23,7 +23,7 @@ const nav = [
 export function Sidebar() {
   const { location } = useRouterState();
   return (
-    <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <aside className="hidden md:flex w-56 xl:w-64 shrink-0 flex-col border-r border-slate-200 bg-white">
       <div className="px-5 py-5 flex items-center gap-2.5">
         <div className="h-9 w-9 rounded-xl bg-slate-900 text-white grid place-items-center shadow-sm">
           <Bot className="h-5 w-5" />

@@ -63,7 +63,7 @@ function Campaigns() {
   const referralCustomers = leads.filter((l) => l.status === "customer" || l.crm.ltv >= 1200).slice(0, 4);
 
   return (
-    <div className="p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
+    <div className="p-4 md:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Campaigns</h1>
@@ -80,16 +80,16 @@ function Campaigns() {
       <div className="grid grid-cols-12 gap-4">
         <KPI icon={<Users className="h-4 w-4" />} label="Recipients reached" value="3,418" delta="+612 mo" />
         <KPI icon={<TrendingUp className="h-4 w-4 text-emerald-600" />} label="Avg open rate" value="61%" delta="+4.2 pts" accent="emerald" />
-        <KPI icon={<MousePointerClick className="h-4 w-4 text-indigo-600" />} label="Avg click rate" value="24%" delta="+1.8 pts" accent="indigo" />
+        <KPI icon={<MousePointerClick className="h-4 w-4 text-blue-600" />} label="Avg click rate" value="24%" delta="+1.8 pts" accent="blue" />
         <KPI icon={<DollarSign className="h-4 w-4 text-emerald-600" />} label="Repeat revenue" value="$25,930" delta="ROI 9.4×" accent="emerald" />
       </div>
 
       {/* Composer */}
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 lg:col-span-8 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="col-span-12 lg:col-span-8 bento overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white">
+              <div className="h-7 w-7 rounded-lg bg-blue-600 grid place-items-center text-white">
                 <Sparkles className="h-3.5 w-3.5" />
               </div>
               <div>
@@ -97,7 +97,7 @@ function Campaigns() {
                 <p className="text-[11px] text-slate-500">Draft a message, target a segment, pick a channel.</p>
               </div>
             </div>
-            <button className="text-xs font-medium text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1">
+            <button className="text-xs font-medium text-blue-600 hover:text-blue-700 inline-flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5" /> Draft with AI
             </button>
           </div>
@@ -151,7 +151,7 @@ function Campaigns() {
                       onClick={() => setChannel(c)}
                       className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${
                         active
-                          ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                          ? "border-blue-500 bg-blue-50 text-blue-700"
                           : "border-slate-200 bg-white hover:border-slate-300 text-slate-700"
                       }`}
                     >
@@ -215,13 +215,13 @@ function Campaigns() {
         </div>
 
         {/* Preview */}
-        <div className="col-span-12 lg:col-span-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+        <div className="col-span-12 lg:col-span-4 bento p-5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">
             {channelMeta[channel].label} preview
           </div>
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
             <div className="px-4 py-2.5 border-b border-slate-100 flex items-center gap-2">
-              <div className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white text-[10px] font-semibold">
+              <div className="h-7 w-7 rounded-full bg-slate-900 grid place-items-center text-white text-[10px] font-semibold">
                 AC
               </div>
               <div className="text-xs">
@@ -245,7 +245,8 @@ function Campaigns() {
       </div>
 
       {/* Past campaigns */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="bento overflow-hidden">
+        <div className="overflow-x-auto">
         <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Past & scheduled campaigns</h2>
@@ -302,7 +303,7 @@ function Campaigns() {
                     className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${
                       c.status === "Active"
                         ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                        : "bg-indigo-50 text-indigo-700 ring-indigo-200"
+                        : "bg-blue-50 text-blue-700 ring-blue-200"
                     }`}
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-current" /> {c.status}
@@ -312,6 +313,7 @@ function Campaigns() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Referrals */}
@@ -327,10 +329,10 @@ function ReferralsSection({ customers }: { customers: typeof leads }) {
     setTimeout(() => setCopied(null), 1200);
   };
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+    <div className="bento overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 grid place-items-center text-white">
+          <div className="h-7 w-7 rounded-lg bg-emerald-600 grid place-items-center text-white">
             <Gift className="h-3.5 w-3.5" />
           </div>
           <div>
@@ -352,7 +354,7 @@ function ReferralsSection({ customers }: { customers: typeof leads }) {
             className="rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 p-4 flex flex-col"
           >
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white grid place-items-center text-xs font-semibold">
+              <div className="h-10 w-10 rounded-full bg-slate-900 text-white grid place-items-center text-xs font-semibold">
                 {c.avatar}
               </div>
               <div className="min-w-0">
@@ -400,12 +402,12 @@ function KPI({
   label: string;
   value: string;
   delta: string;
-  accent?: "emerald" | "indigo";
+  accent?: "emerald" | "blue";
 }) {
   const acc =
-    accent === "emerald" ? "text-emerald-600" : accent === "indigo" ? "text-indigo-600" : "text-slate-500";
+    accent === "emerald" ? "text-emerald-600" : accent === "blue" ? "text-blue-600" : "text-slate-500";
   return (
-    <div className="col-span-12 sm:col-span-6 lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="col-span-6 lg:col-span-3 bento p-5">
       <div className="flex items-center justify-between">
         <div className="h-8 w-8 rounded-lg bg-slate-100 grid place-items-center">{icon}</div>
         <span className={`text-xs font-medium ${acc}`}>{delta}</span>
