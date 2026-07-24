@@ -11,16 +11,16 @@ function LayoutShell() {
     <div className="flex h-screen bg-slate-50 text-slate-900">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 shrink-0 border-b border-slate-200/70 bg-white/60 backdrop-blur-xl flex items-center px-6 gap-4">
-          <button className="hidden sm:flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-slate-100 transition">
-            <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 grid place-items-center text-white text-[11px] font-semibold">
+        <header className="h-14 lg:h-16 shrink-0 border-b border-slate-200/70 bg-white/60 backdrop-blur-xl flex items-center px-4 lg:px-6 gap-3 lg:gap-4">
+          <button className="hidden sm:flex items-center gap-2 rounded-xl px-2.5 py-1.5 hover:bg-slate-100 transition min-w-0">
+            <div className="h-7 w-7 shrink-0 rounded-lg bg-slate-900 text-white grid place-items-center text-[11px] font-semibold">
               AC
             </div>
-            <div className="text-left leading-tight">
-              <div className="text-sm font-semibold text-slate-900">Acme Furniture Co.</div>
+            <div className="text-left leading-tight min-w-0 hidden lg:block">
+              <div className="text-sm font-semibold text-slate-900 truncate">Acme Furniture Co.</div>
               <div className="text-[11px] text-slate-500">Workspace</div>
             </div>
-            <ChevronDown className="h-4 w-4 text-slate-400" />
+            <ChevronDown className="h-4 w-4 text-slate-400 shrink-0" />
           </button>
 
           <div className="relative flex-1 max-w-md">
