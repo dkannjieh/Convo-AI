@@ -1,10 +1,21 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { Sidebar } from "@/components/app/Sidebar";
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell, ChevronDown, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_layout")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+  },
   component: LayoutShell,
 });
+
+async function handleSignOut() {
+  await supabase.auth.signOut();
+  window.location.href = "/auth";
+}
 
 function LayoutShell() {
   return (
@@ -34,6 +45,13 @@ function LayoutShell() {
           <button className="relative h-9 w-9 grid place-items-center rounded-xl hover:bg-slate-100 transition">
             <Bell className="h-4 w-4 text-slate-600" />
             <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
+          </button>
+          <button
+            onClick={handleSignOut}
+            title="Sign out"
+            className="relative h-9 w-9 grid place-items-center rounded-xl hover:bg-slate-100 transition"
+          >
+            <LogOut className="h-4 w-4 text-slate-600" />
           </button>
           <div className="h-9 w-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white grid place-items-center text-xs font-semibold">
             JS
