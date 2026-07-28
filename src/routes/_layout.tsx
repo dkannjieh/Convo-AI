@@ -46,6 +46,13 @@ function LayoutShell() {
             <Bell className="h-4 w-4 text-slate-600" />
             <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
           </button>
+          <button
+            onClick={handleSignOut}
+            title="Sign out"
+            className="relative h-9 w-9 grid place-items-center rounded-xl hover:bg-slate-100 transition"
+          >
+            <LogOut className="h-4 w-4 text-slate-600" />
+          </button>
           <div className="h-9 w-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white grid place-items-center text-xs font-semibold">
             JS
           </div>
