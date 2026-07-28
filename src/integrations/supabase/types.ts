@@ -14,13 +14,315 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      campaigns: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          name: string
+          segment: string
+          status: string
+          workspace_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          name: string
+          segment?: string
+          status?: string
+          workspace_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          name?: string
+          segment?: string
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaigns_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalog_items: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          price: number
+          stock_status: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          price?: number
+          stock_status?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          price?: number
+          stock_status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_items_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          lead_id: string
+          workspace_id: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          id?: string
+          lead_id: string
+          workspace_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          lead_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_up_sequences: {
+        Row: {
+          cadence: Json
+          created_at: string
+          id: string
+          name: string
+          workspace_id: string
+        }
+        Insert: {
+          cadence?: Json
+          created_at?: string
+          id?: string
+          name: string
+          workspace_id: string
+        }
+        Update: {
+          cadence?: Json
+          created_at?: string
+          id?: string
+          name?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_sequences_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leads: {
+        Row: {
+          avatar: string | null
+          budget: string | null
+          channel: string
+          created_at: string
+          drivers: string[]
+          email: string | null
+          email_source: string | null
+          id: string
+          last_at: string | null
+          last_message: string | null
+          ltv: number
+          name: string
+          product: string | null
+          roadblocks: string[]
+          score: number
+          score_breakdown: Json
+          status: string
+          synced_to_customer_list: boolean
+          timeline: string | null
+          unread: number
+          workspace_id: string
+        }
+        Insert: {
+          avatar?: string | null
+          budget?: string | null
+          channel?: string
+          created_at?: string
+          drivers?: string[]
+          email?: string | null
+          email_source?: string | null
+          id?: string
+          last_at?: string | null
+          last_message?: string | null
+          ltv?: number
+          name: string
+          product?: string | null
+          roadblocks?: string[]
+          score?: number
+          score_breakdown?: Json
+          status?: string
+          synced_to_customer_list?: boolean
+          timeline?: string | null
+          unread?: number
+          workspace_id: string
+        }
+        Update: {
+          avatar?: string | null
+          budget?: string | null
+          channel?: string
+          created_at?: string
+          drivers?: string[]
+          email?: string | null
+          email_source?: string | null
+          id?: string
+          last_at?: string | null
+          last_message?: string | null
+          ltv?: number
+          name?: string
+          product?: string | null
+          roadblocks?: string[]
+          score?: number
+          score_breakdown?: Json
+          status?: string
+          synced_to_customer_list?: boolean
+          timeline?: string | null
+          unread?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string | null
+          card: Json | null
+          conversation_id: string | null
+          created_at: string
+          from_role: string
+          id: string
+          lead_id: string
+          workspace_id: string
+        }
+        Insert: {
+          body?: string | null
+          card?: Json | null
+          conversation_id?: string | null
+          created_at?: string
+          from_role: string
+          id?: string
+          lead_id: string
+          workspace_id: string
+        }
+        Update: {
+          body?: string | null
+          card?: Json | null
+          conversation_id?: string | null
+          created_at?: string
+          from_role?: string
+          id?: string
+          lead_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          industry: string | null
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          industry?: string | null
+          name?: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          industry?: string | null
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      owns_workspace: { Args: { _workspace_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
