@@ -196,33 +196,34 @@ function Dashboard() {
           <div className="mt-5 flex items-end justify-between">
             <div>
               <div className="text-4xl font-semibold tracking-tight text-slate-900 tabular-nums">
-                {TIRE_KICKERS_HANDLED}
+                {tireKickers}
               </div>
               <div className="text-xs text-slate-500 mt-1">
-                of {TOTAL_INBOUND} inbound this week
+                of {totalInbound} inbound this week
               </div>
             </div>
             <div className="text-right text-xs">
               <div className="text-slate-500">Deflection rate</div>
               <div className="text-lg font-semibold text-blue-600">
-                {Math.round((TIRE_KICKERS_HANDLED / TOTAL_INBOUND) * 100)}%
+                {deflectionPct}%
               </div>
             </div>
           </div>
 
           <div className="mt-5 h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
-            <div className="h-full bg-emerald-500" style={{ width: "32%" }} />
-            <div className="h-full bg-amber-400" style={{ width: "28%" }} />
-            <div className="h-full bg-blue-400" style={{ width: "16%" }} />
-            <div className="h-full bg-slate-300" style={{ width: "24%" }} />
+            <div className="h-full bg-emerald-500" style={{ width: pct(customers) }} />
+            <div className="h-full bg-amber-400" style={{ width: pct(warm) }} />
+            <div className="h-full bg-blue-400" style={{ width: pct(cold) }} />
+            <div className="h-full bg-slate-300" style={{ width: pct(tireKickers) }} />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px]">
-            <Legend color="bg-emerald-500" label="Customers" value="38" />
-            <Legend color="bg-amber-400" label="Warm" value="33" />
-            <Legend color="bg-blue-400" label="Cold" value="19" />
-            <Legend color="bg-slate-300" label="Tire-kickers" value="29" />
+            <Legend color="bg-emerald-500" label="Customers" value={String(customers)} />
+            <Legend color="bg-amber-400" label="Warm" value={String(warm)} />
+            <Legend color="bg-blue-400" label="Cold" value={String(cold)} />
+            <Legend color="bg-slate-300" label="Tire-kickers" value={String(tireKickers)} />
           </div>
         </section>
+
 
         {/* AI Insights */}
         <section className="col-span-12 bento p-6">
