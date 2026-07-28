@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, useEffect } from "react";
 import { z } from "zod";
 import {
-  leads as seedLeads,
   products,
   matchmakerQuiz,
   pickRecommendation,
@@ -10,11 +9,12 @@ import {
   type Message,
   type MessageCard,
 } from "@/lib/mock-data";
+import { useLeads, useMessages, dbLeadToLead } from "@/lib/data/workspace";
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
-  Headphones, Eye,
+  Headphones, Eye, Loader2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
@@ -30,12 +30,41 @@ export const Route = createFileRoute("/_layout/inbox")({
 
 function InboxPage() {
   const { id } = Route.useSearch();
-  const [leads, setLeads] = useState<Lead[]>(seedLeads);
-  const [activeId, setActiveId] = useState<string>(id ?? leads[0].id);
+  const { data: dbLeads, isLoading: leadsLoading } = useLeads();
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [activeId, setActiveId] = useState<string | undefined>(id);
   const [filter, setFilter] = useState<"all" | "hot" | "unread">("all");
   const [aiOn, setAiOn] = useState(true);
   const [aiTyping, setAiTyping] = useState(false);
   const [draft, setDraft] = useState("");
+  const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
+
+  // Seed local state from DB once
+  useEffect(() => {
+    if (!dbLeads) return;
+    setLeads((prev) => {
+      if (prev.length > 0) return prev;
+      return dbLeads.map((d) => dbLeadToLead(d, []));
+    });
+    setActiveId((prev) => prev ?? dbLeads[0]?.id);
+  }, [dbLeads]);
+
+  const { data: dbMessages } = useMessages(activeId);
+
+  // Merge fetched messages into the active lead once
+  useEffect(() => {
+    if (!activeId || !dbMessages) return;
+    if (messagesLoaded.has(activeId)) return;
+    setLeads((prev) => prev.map((l) => {
+      if (l.id !== activeId) return l;
+      const mapped = dbLeadToLead(
+        { id: l.id } as never,
+        dbMessages,
+      ).messages;
+      return { ...l, messages: mapped };
+    }));
+    setMessagesLoaded((prev) => new Set(prev).add(activeId));
+  }, [activeId, dbMessages, messagesLoaded]);
 
   const active = leads.find((l) => l.id === activeId) ?? leads[0];
 
@@ -46,6 +75,15 @@ function InboxPage() {
   }, [leads, filter]);
 
   useEffect(() => { if (id) setActiveId(id); }, [id]);
+
+  if (leadsLoading || !active) {
+    return (
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Loading inbox…
+      </div>
+    );
+  }
+
 
   const updateActive = (fn: (l: Lead) => Lead) =>
     setLeads((prev) => prev.map((l) => (l.id === activeId ? fn(l) : l)));
