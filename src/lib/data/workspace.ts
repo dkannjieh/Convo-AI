@@ -79,3 +79,47 @@ export function useMessages(leadId: string | undefined) {
     },
   });
 }
+
+function relTime(iso: string | null): string {
+  if (!iso) return "";
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return "now";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h`;
+  return `${Math.floor(h / 24)}d`;
+}
+
+export function dbLeadToLead(db: DbLead, msgs: DbMessage[] = []): Lead {
+  return {
+    id: db.id,
+    name: db.name,
+    avatar: db.avatar ?? db.name.slice(0, 2).toUpperCase(),
+    channel: db.channel,
+    status: db.status,
+    score: db.score,
+    product: db.product ?? "",
+    lastMessage: db.last_message ?? "",
+    lastAt: relTime(db.last_at),
+    unread: db.unread,
+    email: db.email ?? undefined,
+    emailSource: db.email_source ?? undefined,
+    syncedToCustomerList: db.synced_to_customer_list,
+    crm: {
+      budget: db.budget ?? "—",
+      timeline: db.timeline ?? "—",
+      drivers: db.drivers ?? [],
+      roadblocks: db.roadblocks ?? [],
+      ltv: Number(db.ltv ?? 0),
+      scoreBreakdown: db.score_breakdown ?? [],
+    },
+    messages: msgs.map((m) => ({
+      id: m.id,
+      from: m.from_role,
+      text: m.body ?? undefined,
+      at: relTime(m.created_at),
+      card: (m.card as MessageCard | null) ?? undefined,
+    })) as Message[],
+  };
+}
