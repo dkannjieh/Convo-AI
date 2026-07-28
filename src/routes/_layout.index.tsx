@@ -11,8 +11,10 @@ import {
   Mail,
   MessageSquare,
   Zap,
+  Loader2,
   type LucideIcon,
 } from "lucide-react";
+import { useLeads } from "@/lib/data/workspace";
 
 export const Route = createFileRoute("/_layout/")({
   head: () => ({
@@ -28,12 +30,10 @@ export const Route = createFileRoute("/_layout/")({
   component: Dashboard,
 });
 
-// ---------- mock data ----------
+// ---------- mock (non-KPI) data ----------
 const HOURLY_RATE = 25;
 const TIME_SAVED_HOURS = 42.7;
 const AI_REVENUE = 28940;
-const TIRE_KICKERS_HANDLED = 47;
-const TOTAL_INBOUND = 119;
 
 const insights: {
   id: string;
