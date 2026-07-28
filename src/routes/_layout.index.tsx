@@ -72,6 +72,18 @@ const insights: {
 // ---------- page ----------
 function Dashboard() {
   const timeSavedValue = Math.round(TIME_SAVED_HOURS * HOURLY_RATE);
+  const { data: leads, isLoading } = useLeads();
+
+  const totalLeads = leads?.length ?? 0;
+  const hotOpps = leads?.filter((l) => l.score >= 80).length ?? 0;
+  const tireKickers = leads?.filter((l) => l.status === "tire-kicker").length ?? 0;
+  const customers = leads?.filter((l) => l.status === "customer").length ?? 0;
+  const warm = leads?.filter((l) => l.status === "warm").length ?? 0;
+  const cold = leads?.filter((l) => l.status === "cold").length ?? 0;
+  const totalLtv = leads?.reduce((s, l) => s + Number(l.ltv ?? 0), 0) ?? 0;
+  const totalInbound = totalLeads;
+  const deflectionPct = totalInbound > 0 ? Math.round((tireKickers / totalInbound) * 100) : 0;
+  const pct = (n: number) => (totalInbound > 0 ? `${(n / totalInbound) * 100}%` : "0%");
 
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-[1400px] mx-auto">
@@ -81,12 +93,18 @@ function Dashboard() {
             Revenue command center
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Your AI closed 7 conversations and qualified 12 leads while you were away.
+            {isLoading
+              ? "Loading your workspace…"
+              : `You have ${totalLeads} lead${totalLeads === 1 ? "" : "s"} across all channels.`}
           </p>
         </div>
         <div className="hidden sm:flex items-center gap-2 rounded-xl bg-white/70 backdrop-blur border border-slate-200/70 px-3 py-1.5 text-xs text-slate-600 shadow-sm">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          Live · last sync 4s ago
+          {isLoading ? (
+            <Loader2 className="h-3 w-3 animate-spin text-slate-500" />
+          ) : (
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          )}
+          Live · workspace synced
         </div>
       </div>
 
@@ -95,17 +113,17 @@ function Dashboard() {
         <Stat
           icon={Users}
           label="Total leads"
-          value="1,284"
-          delta="+12.4%"
-          sub="this month"
+          value={totalLeads.toLocaleString()}
+          delta="all-time"
+          sub="across channels"
           accent="blue"
         />
         <Stat
           icon={Flame}
           label="Hot opportunities"
-          value="38"
-          delta="+9 today"
-          sub="score > 80"
+          value={hotOpps.toLocaleString()}
+          delta="score ≥ 80"
+          sub="ready to close"
           accent="red"
         />
         <Stat
@@ -119,11 +137,12 @@ function Dashboard() {
         <Stat
           icon={DollarSign}
           label="Total customer LTV"
-          value="$184,920"
-          delta="+$12.4k"
-          sub="repeat revenue"
+          value={`$${totalLtv.toLocaleString()}`}
+          delta={`${customers} customer${customers === 1 ? "" : "s"}`}
+          sub="lifetime value"
           accent="emerald"
         />
+
 
         {/* ROI panel */}
         <section className="col-span-12 lg:col-span-7 bento p-6 relative overflow-hidden">
