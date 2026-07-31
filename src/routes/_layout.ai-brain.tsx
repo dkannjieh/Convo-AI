@@ -41,22 +41,56 @@ const personas = [
   },
 ];
 
-type CatalogRow = { id: string; name: string; price: number; stock: number; status: "In stock" | "Low stock" | "Out of stock" };
-
-const catalog: CatalogRow[] = [
-  ...products.map((p, i) => ({ id: p.id, name: p.name, price: p.price, stock: [12, 3, 0][i] ?? 5, status: (["In stock", "Low stock", "Out of stock"] as const)[i] ?? "In stock" })),
-  { id: "p4", name: "Bosch 800 Series Dishwasher", price: 1199, stock: 8, status: "In stock" },
-  { id: "p5", name: "LG C3 77\" OLED TV", price: 2099, stock: 2, status: "Low stock" },
-  { id: "p6", name: "Breville Oracle Touch Espresso", price: 2499, stock: 6, status: "In stock" },
-];
+const statusLabel = (s: string) =>
+  s === "in_stock" ? "In stock" : s === "low_stock" ? "Low stock" : "Out of stock";
 
 function AiBrainPage() {
+  const { data: workspace } = useWorkspace();
+  const { data: items, isLoading: catalogLoading } = useCatalog();
+  const updateWorkspace = useUpdateWorkspace();
+  const createItem = useCreateCatalogItem();
+
   const [persona, setPersona] = useState("consultative");
   const [approval, setApproval] = useState(true);
   const [threshold, setThreshold] = useState(15);
   const [query, setQuery] = useState("");
 
-  const rows = catalog.filter((r) => r.name.toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    if (!workspace) return;
+    setPersona(workspace.ai_persona ?? "consultative");
+    setApproval(workspace.require_discount_approval ?? true);
+    setThreshold(workspace.discount_threshold ?? 15);
+  }, [workspace]);
+
+  const save = (patch: Record<string, unknown>) => {
+    if (!workspace) return;
+    updateWorkspace.mutate({ id: workspace.id, ...patch });
+  };
+
+  const choosePersona = (id: string) => { setPersona(id); save({ ai_persona: id }); };
+  const toggleApproval = () => { const v = !approval; setApproval(v); save({ require_discount_approval: v }); };
+  const commitThreshold = (v: number) => { setThreshold(v); save({ discount_threshold: v }); };
+
+  const addProduct = () => {
+    if (!workspace) return;
+    const name = window.prompt("Product name");
+    if (!name) return;
+    const price = Number(window.prompt("Price", "0") ?? 0);
+    const stock = Number(window.prompt("Stock on hand", "0") ?? 0);
+    createItem.mutate({
+      workspace_id: workspace.id,
+      name,
+      price: Number.isFinite(price) ? price : 0,
+      stock: Number.isFinite(stock) ? stock : 0,
+      stock_status: stock === 0 ? "out_of_stock" : stock <= 3 ? "low_stock" : "in_stock",
+    });
+  };
+
+  const rows = (items ?? [])
+    .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
+    .map((r) => ({ id: r.id, name: r.name, price: Number(r.price), stock: r.stock, status: statusLabel(r.stock_status) }));
+
+
 
   return (
     <div className="p-6 lg:p-8 max-w-[1400px] mx-auto">
