@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Brain, Zap, MessageSquareHeart, Upload, Check, ShieldCheck, Package, Plus, Search } from "lucide-react";
-import { products } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
+import { Brain, Zap, MessageSquareHeart, Upload, Check, ShieldCheck, Package, Plus, Search, Loader2 } from "lucide-react";
+import { useWorkspace, useCatalog, useUpdateWorkspace, useCreateCatalogItem } from "@/lib/data/workspace";
+
 
 export const Route = createFileRoute("/_layout/ai-brain")({
   head: () => ({
