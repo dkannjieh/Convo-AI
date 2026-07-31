@@ -273,3 +273,22 @@ export function useCreateCatalogItem() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["catalog_items"] }),
   });
 }
+
+export function useSendMessage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      workspace_id: string;
+      lead_id: string;
+      from_role: "lead" | "ai" | "human";
+      body: string;
+    }) => {
+      const { error } = await supabase.from("messages").insert(input as never);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["messages", vars.lead_id] });
+      qc.invalidateQueries({ queryKey: ["leads"] });
+    },
+  });
+}
