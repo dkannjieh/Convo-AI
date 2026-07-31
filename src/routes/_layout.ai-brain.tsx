@@ -116,7 +116,7 @@ function AiBrainPage() {
               return (
                 <button
                   key={p.id}
-                  onClick={() => setPersona(p.id)}
+                  onClick={() => choosePersona(p.id)}
                   className={`text-left rounded-xl border p-5 transition relative ${
                     active ? "border-ring/50 ring-1 ring-ring/20 bg-ai-soft/30" : "border-border hover:border-ring/40 hover:bg-accent/40"
                   }`}
@@ -200,16 +200,23 @@ function AiBrainPage() {
                     </td>
                   </tr>
                 ))}
-                {rows.length === 0 && (
+                {catalogLoading && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">No products match "{query}".</td>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading catalog…
+                    </td>
+                  </tr>
+                )}
+                {!catalogLoading && rows.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">{query ? `No products match "${query}".` : "No products yet — add one to teach ConvAI your catalog."}</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
 
-          <button className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition">
+          <button onClick={addProduct} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition">
             <Plus className="h-3.5 w-3.5" /> Add product manually
           </button>
         </section>
@@ -229,7 +236,7 @@ function AiBrainPage() {
                 <div className="text-xs text-muted-foreground mt-1">You'll get a push + inbox notification to approve or reject.</div>
               </div>
               <button
-                onClick={() => setApproval((v) => !v)}
+                onClick={toggleApproval}
                 aria-pressed={approval}
                 className={`shrink-0 relative w-10 h-6 rounded-full transition ${approval ? "bg-ai" : "bg-secondary border border-border"}`}
               >
@@ -247,6 +254,7 @@ function AiBrainPage() {
                     max={100}
                     value={threshold}
                     onChange={(e) => setThreshold(Number(e.target.value))}
+                    onBlur={(e) => commitThreshold(Number(e.target.value))}
                     className="w-full pl-3 pr-8 py-2 text-sm rounded-lg bg-background border border-border focus:outline-none focus:ring-2 focus:ring-ring/30 tabular-nums"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
