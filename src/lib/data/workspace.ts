@@ -210,9 +210,9 @@ export function useSequences() {
 export function useUpdateWorkspace() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Record<string, unknown> & { id: string }) => {
+    mutationFn: async (patch: { id: string } & Record<string, unknown>) => {
       const { id, ...rest } = patch;
-      const { error } = await supabase.from("workspaces").update(rest).eq("id", id);
+      const { error } = await supabase.from("workspaces").update(rest as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["workspace"] }),
@@ -236,8 +236,8 @@ export function useUpdateSequence() {
 export function useUpdateLead() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...patch }: Record<string, unknown> & { id: string }) => {
-      const { error } = await supabase.from("leads").update(patch).eq("id", id);
+    mutationFn: async ({ id, ...patch }: { id: string } & Record<string, unknown>) => {
+      const { error } = await supabase.from("leads").update(patch as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["leads"] }),
