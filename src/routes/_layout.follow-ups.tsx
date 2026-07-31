@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { CalendarClock, Clock, Snowflake, Send, Pencil, Check, Sparkles, MessageSquare, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CalendarClock, Clock, Snowflake, Send, Pencil, Check, Sparkles, MessageSquare, ChevronRight, Loader2 } from "lucide-react";
+import { useLeads, useSequences, useUpdateSequence, useUpdateLead, type SequenceStep } from "@/lib/data/workspace";
 
 export const Route = createFileRoute("/_layout/follow-ups")({
   head: () => ({
@@ -12,51 +13,22 @@ export const Route = createFileRoute("/_layout/follow-ups")({
   component: FollowUpsPage,
 });
 
-type QuietLead = {
-  id: string;
-  name: string;
-  avatar: string;
-  product: string;
-  score: number;
-  tone: "hot" | "warm" | "cold";
-  silentFor: string;
-  hoursSilent: number;
-  step: 1 | 2 | 3;
-  stepSentAgo: string;
-  channel: "WhatsApp" | "Instagram" | "Email";
+function hoursSince(iso: string | null): number {
+  if (!iso) return 0;
+  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 3600000));
+}
+
+function humanDuration(hours: number): string {
+  if (hours < 24) return `${hours}h`;
+  return `${Math.floor(hours / 24)}d`;
+}
+
+const channelLabel: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  instagram: "Instagram",
+  email: "Email",
+  website: "Website",
 };
-
-const quietLeads: QuietLead[] = [
-  { id: "q1", name: "Amelia Rivera", avatar: "AR", product: "Milano 3-Seater Sofa", score: 92, tone: "hot", silentFor: "18h", hoursSilent: 18, step: 1, stepSentAgo: "18 hours ago", channel: "WhatsApp" },
-  { id: "q2", name: "Marcus Chen", avatar: "MC", product: "LG C3 77\" OLED", score: 64, tone: "warm", silentFor: "3d", hoursSilent: 72, step: 2, stepSentAgo: "sent 3 days ago", channel: "Instagram" },
-  { id: "q3", name: "Jordan Blake", avatar: "JB", product: "Linden Sectional", score: 34, tone: "cold", silentFor: "6d", hoursSilent: 144, step: 3, stepSentAgo: "sent 6 days ago", channel: "Instagram" },
-  { id: "q4", name: "Renée Osei", avatar: "RO", product: "Bosch 800 Dishwasher", score: 71, tone: "warm", silentFor: "2d", hoursSilent: 48, step: 2, stepSentAgo: "sent 2 days ago", channel: "Email" },
-  { id: "q5", name: "Tomás Herrera", avatar: "TH", product: "Breville Oracle Touch", score: 58, tone: "warm", silentFor: "4d", hoursSilent: 96, step: 2, stepSentAgo: "sent 4 days ago", channel: "WhatsApp" },
-  { id: "q6", name: "Nadia Petrov", avatar: "NP", product: "Harbor Loft Loveseat", score: 41, tone: "cold", silentFor: "5d", hoursSilent: 120, step: 3, stepSentAgo: "sent 5 days ago", channel: "Email" },
-];
-
-type Step = { id: number; label: string; delay: string; template: string };
-
-const initialSteps: Step[] = [
-  {
-    id: 1,
-    label: "Gentle nudge",
-    delay: "24 hours",
-    template: "Hey {{first_name}} — just checking you saw my last note on the {{product}}. Any questions I can answer?",
-  },
-  {
-    id: 2,
-    label: "Add value",
-    delay: "3 days",
-    template: "Hi {{first_name}}, thought this might help — the {{product}} qualifies for free white-glove delivery this week. Want me to reserve one?",
-  },
-  {
-    id: 3,
-    label: "Last call",
-    delay: "7 days",
-    template: "{{first_name}}, closing your file unless I hear back. If timing's off, no worries — reply PAUSE and I'll circle back next month.",
-  },
-];
 
 function FollowUpsPage() {
   const [steps, setSteps] = useState<Step[]>(initialSteps);
