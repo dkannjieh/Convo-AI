@@ -23,6 +23,9 @@ export type DbLead = {
   roadblocks: string[];
   ltv: number;
   score_breakdown: { label: string; delta: number; tone: "won" | "warm" | "hot" | "cold" }[];
+  follow_up_step: number;
+  follow_up_last_sent_at: string | null;
+  last_activity_at: string | null;
   created_at: string;
 };
 
