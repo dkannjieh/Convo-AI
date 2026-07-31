@@ -16,30 +16,51 @@ export type Database = {
     Tables: {
       campaigns: {
         Row: {
+          body: string | null
           channel: string
+          click_rate: number
           created_at: string
           id: string
           name: string
+          open_rate: number
+          revenue: number
           segment: string
+          sent: number
+          sent_at: string | null
           status: string
+          subject: string | null
           workspace_id: string
         }
         Insert: {
+          body?: string | null
           channel?: string
+          click_rate?: number
           created_at?: string
           id?: string
           name: string
+          open_rate?: number
+          revenue?: number
           segment?: string
+          sent?: number
+          sent_at?: string | null
           status?: string
+          subject?: string | null
           workspace_id: string
         }
         Update: {
+          body?: string | null
           channel?: string
+          click_rate?: number
           created_at?: string
           id?: string
           name?: string
+          open_rate?: number
+          revenue?: number
           segment?: string
+          sent?: number
+          sent_at?: string | null
           status?: string
+          subject?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -58,6 +79,7 @@ export type Database = {
           id: string
           name: string
           price: number
+          stock: number
           stock_status: string
           workspace_id: string
         }
@@ -66,6 +88,7 @@ export type Database = {
           id?: string
           name: string
           price?: number
+          stock?: number
           stock_status?: string
           workspace_id: string
         }
@@ -74,6 +97,7 @@ export type Database = {
           id?: string
           name?: string
           price?: number
+          stock?: number
           stock_status?: string
           workspace_id?: string
         }
@@ -167,7 +191,10 @@ export type Database = {
           drivers: string[]
           email: string | null
           email_source: string | null
+          follow_up_last_sent_at: string | null
+          follow_up_step: number
           id: string
+          last_activity_at: string
           last_at: string | null
           last_message: string | null
           ltv: number
@@ -190,7 +217,10 @@ export type Database = {
           drivers?: string[]
           email?: string | null
           email_source?: string | null
+          follow_up_last_sent_at?: string | null
+          follow_up_step?: number
           id?: string
+          last_activity_at?: string
           last_at?: string | null
           last_message?: string | null
           ltv?: number
@@ -213,7 +243,10 @@ export type Database = {
           drivers?: string[]
           email?: string | null
           email_source?: string | null
+          follow_up_last_sent_at?: string | null
+          follow_up_step?: number
           id?: string
+          last_activity_at?: string
           last_at?: string | null
           last_message?: string | null
           ltv?: number
@@ -295,25 +328,34 @@ export type Database = {
       }
       workspaces: {
         Row: {
+          ai_persona: string
           created_at: string
+          discount_threshold: number
           id: string
           industry: string | null
           name: string
           owner_id: string
+          require_discount_approval: boolean
         }
         Insert: {
+          ai_persona?: string
           created_at?: string
+          discount_threshold?: number
           id?: string
           industry?: string | null
           name?: string
           owner_id: string
+          require_discount_approval?: boolean
         }
         Update: {
+          ai_persona?: string
           created_at?: string
+          discount_threshold?: number
           id?: string
           industry?: string | null
           name?: string
           owner_id?: string
+          require_discount_approval?: boolean
         }
         Relationships: []
       }
