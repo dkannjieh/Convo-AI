@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { campaigns, leads } from "@/lib/mock-data";
+import { useCampaigns, useLeads, useWorkspace, useCreateCampaign, type DbLead, type DbCampaign } from "@/lib/data/workspace";
 import {
   Plus,
   Mail,
@@ -15,6 +15,7 @@ import {
   Sparkles,
   Copy,
   Check,
+  Loader2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/campaigns")({
@@ -38,12 +39,14 @@ export const Route = createFileRoute("/_layout/campaigns")({
 });
 
 type Segment = "past" | "warm" | "custom";
+const segmentKey: Record<Segment, string> = { past: "past_customers", warm: "warm_leads", custom: "custom" };
+const segmentLabel: Record<string, string> = { past_customers: "Past Customers", warm_leads: "Warm Leads", custom: "Custom Segment" };
 type Channel = "email" | "sms" | "whatsapp";
 
-const segmentMeta: Record<Segment, { label: string; size: number; blurb: string }> = {
-  past: { label: "Past Customers", size: 412, blurb: "Bought at least once in the last 12 months." },
-  warm: { label: "Warm Leads", size: 198, blurb: "Score 40–79, engaged in the last 30 days." },
-  custom: { label: "Custom Segment", size: 84, blurb: "Build a filter from CRM fields." },
+const segmentBlurb: Record<Segment, { label: string; blurb: string }> = {
+  past: { label: "Past Customers", blurb: "Bought at least once in the last 12 months." },
+  warm: { label: "Warm Leads", blurb: "Score 40–79, engaged in the last 30 days." },
+  custom: { label: "Custom Segment", blurb: "Build a filter from CRM fields." },
 };
 
 const channelMeta: Record<Channel, { label: string; icon: typeof Mail; hint: string }> = {
@@ -53,6 +56,11 @@ const channelMeta: Record<Channel, { label: string; icon: typeof Mail; hint: str
 };
 
 function Campaigns() {
+  const { data: workspace } = useWorkspace();
+  const { data: dbCampaigns, isLoading: campaignsLoading } = useCampaigns();
+  const { data: dbLeads } = useLeads();
+  const createCampaign = useCreateCampaign();
+  const [name, setName] = useState("Untitled campaign");
   const [segment, setSegment] = useState<Segment>("past");
   const [channel, setChannel] = useState<Channel>("email");
   const [subject, setSubject] = useState("We miss you — 10% off your next order");
@@ -60,7 +68,37 @@ function Campaigns() {
     "Hi {{first_name}},\n\nIt's been a while! As a thank-you for being part of the Acme family, here's 10% off anything in our new arrivals — just use LOYAL10 at checkout.\n\nReply to this message anytime and our AI concierge (or a real human) will help you find the perfect piece.",
   );
 
-  const referralCustomers = leads.filter((l) => l.status === "customer" || l.crm.ltv >= 1200).slice(0, 4);
+  const allLeads: DbLead[] = dbLeads ?? [];
+  const segmentSize = (seg: Segment) =>
+    seg === "past"
+      ? allLeads.filter((l) => l.status === "customer").length
+      : seg === "warm"
+      ? allLeads.filter((l) => l.score >= 40 && l.score < 80).length
+      : allLeads.length;
+
+  const campaignRows: DbCampaign[] = dbCampaigns ?? [];
+  const totalSent = campaignRows.reduce((s, c) => s + c.sent, 0);
+  const avgOpen = campaignRows.length ? Math.round(campaignRows.reduce((s, c) => s + Number(c.open_rate), 0) / campaignRows.length) : 0;
+  const avgClick = campaignRows.length ? Math.round(campaignRows.reduce((s, c) => s + Number(c.click_rate), 0) / campaignRows.length) : 0;
+  const totalRevenue = campaignRows.reduce((s, c) => s + Number(c.revenue), 0);
+
+  const referralCustomers = allLeads
+    .filter((l) => l.status === "customer" || Number(l.ltv) >= 1200)
+    .slice(0, 4);
+  const projectedReferral = Math.round(referralCustomers.reduce((s, c) => s + Number(c.ltv), 0) * 0.15);
+
+  const saveCampaign = (status: "draft" | "scheduled") => {
+    if (!workspace) return;
+    createCampaign.mutate({
+      workspace_id: workspace.id,
+      name: name.trim() || (subject.trim() || "Untitled campaign"),
+      channel,
+      segment: segmentKey[segment],
+      status,
+      subject: channel === "email" ? subject : null,
+      body,
+    });
+  };
 
   return (
     <div className="p-4 md:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6">
@@ -78,10 +116,10 @@ function Campaigns() {
 
       {/* KPIs */}
       <div className="grid grid-cols-12 gap-4">
-        <KPI icon={<Users className="h-4 w-4" />} label="Recipients reached" value="3,418" delta="+612 mo" />
-        <KPI icon={<TrendingUp className="h-4 w-4 text-emerald-600" />} label="Avg open rate" value="61%" delta="+4.2 pts" accent="emerald" />
-        <KPI icon={<MousePointerClick className="h-4 w-4 text-blue-600" />} label="Avg click rate" value="24%" delta="+1.8 pts" accent="blue" />
-        <KPI icon={<DollarSign className="h-4 w-4 text-emerald-600" />} label="Repeat revenue" value="$25,930" delta="ROI 9.4×" accent="emerald" />
+        <KPI icon={<Users className="h-4 w-4" />} label="Recipients reached" value={totalSent.toLocaleString()} delta="all campaigns" />
+        <KPI icon={<TrendingUp className="h-4 w-4 text-emerald-600" />} label="Avg open rate" value={`${avgOpen}%`} delta="across sends" accent="emerald" />
+        <KPI icon={<MousePointerClick className="h-4 w-4 text-blue-600" />} label="Avg click rate" value={`${avgClick}%`} delta="across sends" accent="blue" />
+        <KPI icon={<DollarSign className="h-4 w-4 text-emerald-600" />} label="Repeat revenue" value={`$${totalRevenue.toLocaleString()}`} delta="attributed" accent="emerald" />
       </div>
 
       {/* Composer */}
@@ -103,14 +141,23 @@ function Campaigns() {
           </div>
 
           <div className="p-5 space-y-5">
+            <div>
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Campaign name</label>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-400"
+              />
+            </div>
+
             {/* Segment */}
             <div>
               <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Audience segment
               </label>
               <div className="mt-2 grid grid-cols-3 gap-2">
-                {(Object.keys(segmentMeta) as Segment[]).map((s) => {
-                  const m = segmentMeta[s];
+                {(Object.keys(segmentBlurb) as Segment[]).map((s) => {
+                  const m = segmentBlurb[s];
                   const active = segment === s;
                   return (
                     <button
@@ -125,7 +172,7 @@ function Campaigns() {
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold">{m.label}</span>
                         <span className={`text-[11px] font-medium ${active ? "text-white/70" : "text-slate-500"}`}>
-                          {m.size.toLocaleString()}
+                          {segmentSize(s).toLocaleString()}
                         </span>
                       </div>
                       <p className={`text-[11px] mt-1 leading-relaxed ${active ? "text-white/70" : "text-slate-500"}`}>
@@ -199,15 +246,23 @@ function Campaigns() {
             <div className="flex items-center justify-between pt-2 border-t border-slate-100">
               <div className="text-xs text-slate-500">
                 Sending to{" "}
-                <span className="font-semibold text-slate-900">{segmentMeta[segment].size.toLocaleString()}</span>{" "}
+                <span className="font-semibold text-slate-900">{segmentSize(segment).toLocaleString()}</span>{" "}
                 recipients via <span className="font-semibold text-slate-900">{channelMeta[channel].label}</span>
               </div>
               <div className="flex gap-2">
-                <button className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <button
+                  onClick={() => saveCampaign("draft")}
+                  disabled={createCampaign.isPending}
+                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
                   Save draft
                 </button>
-                <button className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800">
-                  <Send className="h-3.5 w-3.5" /> Schedule broadcast
+                <button
+                  onClick={() => saveCampaign("scheduled")}
+                  disabled={createCampaign.isPending}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {createCampaign.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />} Schedule broadcast
                 </button>
               </div>
             </div>
@@ -272,17 +327,17 @@ function Campaigns() {
             </tr>
           </thead>
           <tbody>
-            {campaigns.map((c, i) => (
+            {campaignRows.map((c, i) => (
               <tr
                 key={c.id}
-                className={`hover:bg-slate-50 transition ${i !== campaigns.length - 1 ? "border-b border-slate-100" : ""}`}
+                className={`hover:bg-slate-50 transition ${i !== campaignRows.length - 1 ? "border-b border-slate-100" : ""}`}
               >
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-3">
                     <div className="h-8 w-8 rounded-lg bg-slate-100 grid place-items-center text-slate-600">
-                      {i % 3 === 0 ? (
+                      {c.channel === "email" ? (
                         <Mail className="h-4 w-4" />
-                      ) : i % 3 === 1 ? (
+                      ) : c.channel === "whatsapp" ? (
                         <MessageCircle className="h-4 w-4" />
                       ) : (
                         <Smartphone className="h-4 w-4" />
@@ -291,38 +346,52 @@ function Campaigns() {
                     <span className="font-medium text-slate-900">{c.name}</span>
                   </div>
                 </td>
-                <td className="px-4 py-4 text-slate-500">{c.segment}</td>
+                <td className="px-4 py-4 text-slate-500">{segmentLabel[c.segment] ?? c.segment}</td>
                 <td className="px-4 py-4 text-right tabular-nums text-slate-700">{c.sent.toLocaleString()}</td>
-                <td className="px-4 py-4 text-right tabular-nums text-slate-700">{c.openRate}%</td>
-                <td className="px-4 py-4 text-right tabular-nums text-slate-700">{c.clickRate}%</td>
+                <td className="px-4 py-4 text-right tabular-nums text-slate-700">{Number(c.open_rate)}%</td>
+                <td className="px-4 py-4 text-right tabular-nums text-slate-700">{Number(c.click_rate)}%</td>
                 <td className="px-4 py-4 text-right tabular-nums font-semibold text-emerald-600">
-                  ${c.revenue.toLocaleString()}
+                  ${Number(c.revenue).toLocaleString()}
                 </td>
                 <td className="px-5 py-4">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${
-                      c.status === "Active"
+                      c.status === "active"
                         ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
                         : "bg-blue-50 text-blue-700 ring-blue-200"
                     }`}
                   >
-                    <span className="h-1.5 w-1.5 rounded-full bg-current" /> {c.status}
+                    <span className="h-1.5 w-1.5 rounded-full bg-current" /> {c.status.charAt(0).toUpperCase() + c.status.slice(1)}
                   </span>
                 </td>
               </tr>
             ))}
+            {!campaignsLoading && campaignRows.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
+                  No campaigns yet — compose your first broadcast above.
+                </td>
+              </tr>
+            )}
+            {campaignsLoading && (
+              <tr>
+                <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
+                  <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading campaigns…
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
         </div>
       </div>
 
       {/* Referrals */}
-      <ReferralsSection customers={referralCustomers} />
+      <ReferralsSection customers={referralCustomers} projected={projectedReferral} />
     </div>
   );
 }
 
-function ReferralsSection({ customers }: { customers: typeof leads }) {
+function ReferralsSection({ customers, projected }: { customers: DbLead[]; projected: number }) {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (id: string) => {
     setCopied(id);
@@ -344,10 +413,15 @@ function ReferralsSection({ customers }: { customers: typeof leads }) {
         </div>
         <div className="text-xs text-slate-500">
           Projected referral revenue this month:{" "}
-          <span className="font-semibold text-emerald-600">$3,840</span>
+          <span className="font-semibold text-emerald-600">${projected.toLocaleString()}</span>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-5">
+        {customers.length === 0 && (
+          <div className="col-span-full text-center text-sm text-slate-500 py-6">
+            No eligible customers yet — close a deal to unlock referral prompts.
+          </div>
+        )}
         {customers.map((c) => (
           <div
             key={c.id}
@@ -355,25 +429,25 @@ function ReferralsSection({ customers }: { customers: typeof leads }) {
           >
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-slate-900 text-white grid place-items-center text-xs font-semibold">
-                {c.avatar}
+                {c.avatar ?? c.name.slice(0, 2).toUpperCase()}
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-semibold text-slate-900 truncate">{c.name}</div>
-                <div className="text-[11px] text-slate-500 truncate">{c.product}</div>
+                <div className="text-[11px] text-slate-500 truncate">{c.product ?? "—"}</div>
               </div>
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-[11px]">
               <div className="rounded-lg bg-white border border-slate-200 px-2 py-1.5">
                 <div className="text-slate-500">LTV</div>
-                <div className="font-semibold text-slate-900 tabular-nums">${c.crm.ltv.toLocaleString()}</div>
+                <div className="font-semibold text-slate-900 tabular-nums">${Number(c.ltv).toLocaleString()}</div>
               </div>
               <div className="rounded-lg bg-white border border-slate-200 px-2 py-1.5">
                 <div className="text-slate-500">Won</div>
-                <div className="font-semibold text-slate-900">{c.lastAt} ago</div>
+                <div className="font-semibold text-slate-900">{c.last_at ? `${c.last_at} ago` : "—"}</div>
               </div>
             </div>
             <div className="mt-3 rounded-lg bg-slate-900 text-white text-[11px] px-2.5 py-1.5 flex items-center justify-between">
-              <span className="font-mono tracking-wider">REF-{c.id.toUpperCase()}-15</span>
+              <span className="font-mono tracking-wider">REF-{c.id.slice(0, 6).toUpperCase()}-15</span>
               <button
                 onClick={() => copy(c.id)}
                 className="inline-flex items-center gap-1 text-white/80 hover:text-white"
