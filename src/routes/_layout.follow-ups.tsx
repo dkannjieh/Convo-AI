@@ -31,10 +31,66 @@ const channelLabel: Record<string, string> = {
 };
 
 function FollowUpsPage() {
-  const [steps, setSteps] = useState<Step[]>(initialSteps);
+  const { data: dbLeads, isLoading } = useLeads();
+  const { data: sequences } = useSequences();
+  const updateSequence = useUpdateSequence();
+  const updateLead = useUpdateLead();
+
+  const sequence = sequences?.[0];
+  const [steps, setSteps] = useState<SequenceStep[]>([]);
   const [editing, setEditing] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (sequence) setSteps(sequence.cadence ?? []);
+  }, [sequence]);
+
+  const quietLeads = (dbLeads ?? [])
+    .filter((l) => l.status !== "customer")
+    .map((l) => {
+      const hoursSilent = hoursSince(l.last_activity_at);
+      return {
+        id: l.id,
+        name: l.name,
+        avatar: l.avatar ?? l.name.slice(0, 2).toUpperCase(),
+        product: l.product ?? "—",
+        score: l.score,
+        tone: (l.score >= 80 ? "hot" : l.score >= 40 ? "warm" : "cold") as "hot" | "warm" | "cold",
+        hoursSilent,
+        silentFor: humanDuration(hoursSilent),
+        step: Math.min(3, Math.max(1, l.follow_up_step || 1)),
+        stepSentAgo: l.follow_up_last_sent_at
+          ? `sent ${humanDuration(hoursSince(l.follow_up_last_sent_at))} ago`
+          : "not sent yet",
+        channel: channelLabel[l.channel] ?? l.channel,
+      };
+    })
+    .sort((a, b) => b.hoursSilent - a.hoursSilent);
+
   const aboutToGoCold = quietLeads.filter((l) => l.hoursSilent >= 48 && l.hoursSilent < 144).length;
+  const recoveredRevenue = (dbLeads ?? [])
+    .filter((l) => l.status === "customer")
+    .reduce((sum, l) => sum + Number(l.ltv ?? 0), 0);
+
+  const commitSteps = (next: SequenceStep[]) => {
+    setSteps(next);
+    if (sequence) updateSequence.mutate({ id: sequence.id, cadence: next });
+  };
+
+  const sendNext = (leadId: string, step: number) => {
+    updateLead.mutate({
+      id: leadId,
+      follow_up_step: Math.min(3, step + 1),
+      follow_up_last_sent_at: new Date().toISOString(),
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="p-8 flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading follow-ups…
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 lg:p-8 max-w-[1400px] mx-auto">
@@ -89,7 +145,7 @@ function FollowUpsPage() {
           </div>
           <div className="bento p-4 col-span-2">
             <div className="text-xs text-muted-foreground">Recovered revenue</div>
-            <div className="text-2xl font-semibold tracking-tight tabular-nums mt-1">$6,420</div>
+            <div className="text-2xl font-semibold tracking-tight tabular-nums mt-1">${recoveredRevenue.toLocaleString()}</div>
             <div className="text-[11px] text-muted-foreground mt-1">from follow-up replies this month</div>
           </div>
         </section>
@@ -107,6 +163,11 @@ function FollowUpsPage() {
           </div>
 
           <div className="mt-4 space-y-2">
+            {quietLeads.length === 0 && (
+              <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                No quiet leads right now — every conversation is active.
+              </div>
+            )}
             {quietLeads.map((l) => (
               <div key={l.id} className="group rounded-xl border border-border p-3.5 hover:border-ring/40 hover:bg-accent/30 transition flex items-center gap-3">
                 <div className={`h-9 w-9 shrink-0 rounded-full grid place-items-center text-xs font-medium ${
@@ -132,7 +193,10 @@ function FollowUpsPage() {
                   <div className="text-xs font-medium tabular-nums">{l.silentFor}</div>
                   <div className="text-[11px] text-muted-foreground">silent</div>
                 </div>
-                <button className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-1 text-xs font-medium rounded-lg bg-secondary hover:bg-accent px-2.5 py-1.5">
+                <button
+                  onClick={() => sendNext(l.id, l.step)}
+                  className="opacity-0 group-hover:opacity-100 transition inline-flex items-center gap-1 text-xs font-medium rounded-lg bg-secondary hover:bg-accent px-2.5 py-1.5"
+                >
                   Send next <ChevronRight className="h-3 w-3" />
                 </button>
               </div>
@@ -166,7 +230,7 @@ function FollowUpsPage() {
                       <div className="text-[11px] text-muted-foreground">Sent {idx === 0 ? "after last reply" : `after step ${idx}`} · <span className="text-foreground/80 font-medium">{s.delay}</span></div>
                     </div>
                     <button
-                      onClick={() => setEditing(editing === s.id ? null : s.id)}
+                      onClick={() => { if (editing === s.id) commitSteps(steps); setEditing(editing === s.id ? null : s.id); }}
                       className="inline-flex items-center gap-1 text-xs font-medium rounded-md bg-secondary hover:bg-accent px-2 py-1 transition"
                     >
                       {editing === s.id ? <><Check className="h-3 w-3" /> Done</> : <><Pencil className="h-3 w-3" /> Edit</>}
@@ -177,6 +241,7 @@ function FollowUpsPage() {
                     <textarea
                       value={s.template}
                       onChange={(e) => setSteps((prev) => prev.map((p) => p.id === s.id ? { ...p, template: e.target.value } : p))}
+                      onBlur={() => commitSteps(steps)}
                       rows={3}
                       className="mt-3 w-full text-sm rounded-lg bg-background border border-border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring/30 leading-relaxed"
                     />
