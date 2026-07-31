@@ -9,7 +9,7 @@ import {
   type Message,
   type MessageCard,
 } from "@/lib/mock-data";
-import { useLeads, useMessages, dbLeadToLead } from "@/lib/data/workspace";
+import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage } from "@/lib/data/workspace";
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
@@ -31,6 +31,9 @@ export const Route = createFileRoute("/_layout/inbox")({
 function InboxPage() {
   const { id } = Route.useSearch();
   const { data: dbLeads, isLoading: leadsLoading } = useLeads();
+  const { data: workspace } = useWorkspace();
+  const updateLead = useUpdateLead();
+  const sendMessage = useSendMessage();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [activeId, setActiveId] = useState<string | undefined>(id);
   const [filter, setFilter] = useState<"all" | "hot" | "unread">("all");
@@ -96,8 +99,13 @@ function InboxPage() {
       lastAt: "now",
     }));
 
-  const sendText = (text: string, from: "human" | "ai" = "human") =>
+  const sendText = (text: string, from: "human" | "ai" = "human") => {
     appendMessage({ id: crypto.randomUUID(), from, text, at: "now" });
+    if (workspace && activeId) {
+      sendMessage.mutate({ workspace_id: workspace.id, lead_id: activeId, from_role: from, body: text });
+      updateLead.mutate({ id: activeId, last_message: text, last_at: "now", last_activity_at: new Date().toISOString() });
+    }
+  };
 
   const handleSend = () => {
     if (!draft.trim()) return;
@@ -184,6 +192,9 @@ function InboxPage() {
           : m
       ),
     }));
+    if (activeId && !active.email) {
+      updateLead.mutate({ id: activeId, email, email_source: "soft-capture" });
+    }
     setTimeout(() => {
       sendText(`Sent! Your 15% code is on its way to ${email}. Anything else I can help with?`, "ai");
     }, 600);
@@ -199,6 +210,15 @@ function InboxPage() {
       syncedToCustomerList: true,
       status: "customer",
     }));
+    if (activeId) {
+      updateLead.mutate({
+        id: activeId,
+        email,
+        email_source: active.emailSource ?? "checkout",
+        synced_to_customer_list: true,
+        status: "customer",
+      });
+    }
     sendText(`Order placed! ${email} added to Customer list — they'll receive post-purchase nurture and reorder campaigns.`, "ai");
   };
 

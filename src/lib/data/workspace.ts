@@ -23,6 +23,9 @@ export type DbLead = {
   roadblocks: string[];
   ltv: number;
   score_breakdown: { label: string; delta: number; tone: "won" | "warm" | "hot" | "cold" }[];
+  follow_up_step: number;
+  follow_up_last_sent_at: string | null;
+  last_activity_at: string | null;
   created_at: string;
 };
 
@@ -122,4 +125,173 @@ export function dbLeadToLead(db: DbLead, msgs: DbMessage[] = []): Lead {
       card: (m.card as MessageCard | null) ?? undefined,
     })) as Message[],
   };
+}
+
+// ---------------- Mutations & additional reads ----------------
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+export type DbCatalogItem = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  price: number;
+  stock: number;
+  stock_status: "in_stock" | "low_stock" | "out_of_stock";
+  created_at: string;
+};
+
+export type DbCampaign = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  channel: "email" | "sms" | "whatsapp";
+  segment: string;
+  status: string;
+  subject: string | null;
+  body: string | null;
+  sent: number;
+  open_rate: number;
+  click_rate: number;
+  revenue: number;
+  sent_at: string | null;
+  created_at: string;
+};
+
+export type SequenceStep = { id: number; label: string; delay: string; template: string };
+
+export type DbSequence = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  cadence: SequenceStep[];
+  created_at: string;
+};
+
+export function useCatalog() {
+  return useQuery({
+    queryKey: ["catalog_items"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("catalog_items")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as unknown as DbCatalogItem[];
+    },
+  });
+}
+
+export function useCampaigns() {
+  return useQuery({
+    queryKey: ["campaigns"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("campaigns")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as DbCampaign[];
+    },
+  });
+}
+
+export function useSequences() {
+  return useQuery({
+    queryKey: ["follow_up_sequences"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("follow_up_sequences")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as unknown as DbSequence[];
+    },
+  });
+}
+
+export function useUpdateWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (patch: { id: string } & Record<string, unknown>) => {
+      const { id, ...rest } = patch;
+      const { error } = await supabase.from("workspaces").update(rest as never).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["workspace"] }),
+  });
+}
+
+export function useUpdateSequence() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, cadence }: { id: string; cadence: SequenceStep[] }) => {
+      const { error } = await supabase
+        .from("follow_up_sequences")
+        .update({ cadence: cadence as unknown as never })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["follow_up_sequences"] }),
+  });
+}
+
+export function useUpdateLead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: { id: string } & Record<string, unknown>) => {
+      const { error } = await supabase.from("leads").update(patch as never).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["leads"] }),
+  });
+}
+
+export function useCreateCampaign() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      workspace_id: string;
+      name: string;
+      channel: string;
+      segment: string;
+      status: string;
+      subject: string | null;
+      body: string;
+    }) => {
+      const { error } = await supabase.from("campaigns").insert(input as never);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["campaigns"] }),
+  });
+}
+
+export function useCreateCatalogItem() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { workspace_id: string; name: string; price: number; stock: number; stock_status: string }) => {
+      const { error } = await supabase.from("catalog_items").insert(input as never);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["catalog_items"] }),
+  });
+}
+
+export function useSendMessage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      workspace_id: string;
+      lead_id: string;
+      from_role: "lead" | "ai" | "human";
+      body: string;
+    }) => {
+      const { error } = await supabase.from("messages").insert(input as never);
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ["messages", vars.lead_id] });
+      qc.invalidateQueries({ queryKey: ["leads"] });
+    },
+  });
 }

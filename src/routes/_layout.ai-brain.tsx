@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Brain, Zap, MessageSquareHeart, Upload, Check, ShieldCheck, Package, Plus, Search } from "lucide-react";
-import { products } from "@/lib/mock-data";
+import { useEffect, useState } from "react";
+import { Brain, Zap, MessageSquareHeart, Upload, Check, ShieldCheck, Package, Plus, Search, Loader2 } from "lucide-react";
+import { useWorkspace, useCatalog, useUpdateWorkspace, useCreateCatalogItem } from "@/lib/data/workspace";
+
 
 export const Route = createFileRoute("/_layout/ai-brain")({
   head: () => ({
@@ -40,22 +41,56 @@ const personas = [
   },
 ];
 
-type CatalogRow = { id: string; name: string; price: number; stock: number; status: "In stock" | "Low stock" | "Out of stock" };
-
-const catalog: CatalogRow[] = [
-  ...products.map((p, i) => ({ id: p.id, name: p.name, price: p.price, stock: [12, 3, 0][i] ?? 5, status: (["In stock", "Low stock", "Out of stock"] as const)[i] ?? "In stock" })),
-  { id: "p4", name: "Bosch 800 Series Dishwasher", price: 1199, stock: 8, status: "In stock" },
-  { id: "p5", name: "LG C3 77\" OLED TV", price: 2099, stock: 2, status: "Low stock" },
-  { id: "p6", name: "Breville Oracle Touch Espresso", price: 2499, stock: 6, status: "In stock" },
-];
+const statusLabel = (s: string) =>
+  s === "in_stock" ? "In stock" : s === "low_stock" ? "Low stock" : "Out of stock";
 
 function AiBrainPage() {
+  const { data: workspace } = useWorkspace();
+  const { data: items, isLoading: catalogLoading } = useCatalog();
+  const updateWorkspace = useUpdateWorkspace();
+  const createItem = useCreateCatalogItem();
+
   const [persona, setPersona] = useState("consultative");
   const [approval, setApproval] = useState(true);
   const [threshold, setThreshold] = useState(15);
   const [query, setQuery] = useState("");
 
-  const rows = catalog.filter((r) => r.name.toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    if (!workspace) return;
+    setPersona(workspace.ai_persona ?? "consultative");
+    setApproval(workspace.require_discount_approval ?? true);
+    setThreshold(workspace.discount_threshold ?? 15);
+  }, [workspace]);
+
+  const save = (patch: Record<string, unknown>) => {
+    if (!workspace) return;
+    updateWorkspace.mutate({ id: workspace.id, ...patch });
+  };
+
+  const choosePersona = (id: string) => { setPersona(id); save({ ai_persona: id }); };
+  const toggleApproval = () => { const v = !approval; setApproval(v); save({ require_discount_approval: v }); };
+  const commitThreshold = (v: number) => { setThreshold(v); save({ discount_threshold: v }); };
+
+  const addProduct = () => {
+    if (!workspace) return;
+    const name = window.prompt("Product name");
+    if (!name) return;
+    const price = Number(window.prompt("Price", "0") ?? 0);
+    const stock = Number(window.prompt("Stock on hand", "0") ?? 0);
+    createItem.mutate({
+      workspace_id: workspace.id,
+      name,
+      price: Number.isFinite(price) ? price : 0,
+      stock: Number.isFinite(stock) ? stock : 0,
+      stock_status: stock === 0 ? "out_of_stock" : stock <= 3 ? "low_stock" : "in_stock",
+    });
+  };
+
+  const rows = (items ?? [])
+    .filter((r) => r.name.toLowerCase().includes(query.toLowerCase()))
+    .map((r) => ({ id: r.id, name: r.name, price: Number(r.price), stock: r.stock, status: statusLabel(r.stock_status) }));
+
+
 
   return (
     <div className="p-6 lg:p-8 max-w-[1400px] mx-auto">
@@ -81,7 +116,7 @@ function AiBrainPage() {
               return (
                 <button
                   key={p.id}
-                  onClick={() => setPersona(p.id)}
+                  onClick={() => choosePersona(p.id)}
                   className={`text-left rounded-xl border p-5 transition relative ${
                     active ? "border-ring/50 ring-1 ring-ring/20 bg-ai-soft/30" : "border-border hover:border-ring/40 hover:bg-accent/40"
                   }`}
@@ -165,16 +200,23 @@ function AiBrainPage() {
                     </td>
                   </tr>
                 ))}
-                {rows.length === 0 && (
+                {catalogLoading && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">No products match "{query}".</td>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading catalog…
+                    </td>
+                  </tr>
+                )}
+                {!catalogLoading && rows.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">{query ? `No products match "${query}".` : "No products yet — add one to teach ConvAI your catalog."}</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
 
-          <button className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition">
+          <button onClick={addProduct} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition">
             <Plus className="h-3.5 w-3.5" /> Add product manually
           </button>
         </section>
@@ -194,7 +236,7 @@ function AiBrainPage() {
                 <div className="text-xs text-muted-foreground mt-1">You'll get a push + inbox notification to approve or reject.</div>
               </div>
               <button
-                onClick={() => setApproval((v) => !v)}
+                onClick={toggleApproval}
                 aria-pressed={approval}
                 className={`shrink-0 relative w-10 h-6 rounded-full transition ${approval ? "bg-ai" : "bg-secondary border border-border"}`}
               >
@@ -212,6 +254,7 @@ function AiBrainPage() {
                     max={100}
                     value={threshold}
                     onChange={(e) => setThreshold(Number(e.target.value))}
+                    onBlur={(e) => commitThreshold(Number(e.target.value))}
                     className="w-full pl-3 pr-8 py-2 text-sm rounded-lg bg-background border border-border focus:outline-none focus:ring-2 focus:ring-ring/30 tabular-nums"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">%</span>
