@@ -32,13 +32,16 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [notice, setNotice] = useState<string | null>(null);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -50,6 +53,12 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        if (!data.session) {
+          setNotice(
+            `We sent a confirmation link to ${email}. Click it to activate your workspace, then sign in.`,
+          );
+          return;
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -61,6 +70,7 @@ function AuthPage() {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
@@ -142,6 +152,13 @@ function AuthPage() {
                 {error}
               </div>
             )}
+
+            {notice && (
+              <div className="rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs px-3 py-2">
+                {notice}
+              </div>
+            )}
+
 
             <button
               type="submit"
