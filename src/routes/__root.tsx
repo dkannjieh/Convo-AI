@@ -77,9 +77,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "ConvAI — AI Revenue Engine & CRM" },
       { name: "description", content: "ConvAI automates customer support and sales across WhatsApp, Instagram, web, and email. Convert leads, filter tire-kickers, retain customers — no manual messaging." },
       { property: "og:title", content: "ConvAI — AI Revenue Engine & CRM" },
-      { property: "og:description", content: "Automate customer support and sales. Convert leads, filter tire-kickers, retain customers." },
+      { property: "og:description", content: "ConvAI automates customer support and sales across WhatsApp, Instagram, web, and email. Convert leads, filter tire-kickers, retain customers — no manual messaging." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "ConvAI — AI Revenue Engine & CRM" },
+      { name: "twitter:description", content: "ConvAI automates customer support and sales across WhatsApp, Instagram, web, and email. Convert leads, filter tire-kickers, retain customers — no manual messaging." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/456e9e24-50ed-4770-824b-75287e0e0d24/id-preview-100147ca--184e1b40-e223-4043-90a8-9cfe6b6905b9.lovable.app-1785841484428.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/456e9e24-50ed-4770-824b-75287e0e0d24/id-preview-100147ca--184e1b40-e223-4043-90a8-9cfe6b6905b9.lovable.app-1785841484428.png" },
     ],
     links: [
       {
