@@ -95,10 +95,11 @@ function relTime(iso: string | null): string {
 }
 
 export function dbLeadToLead(db: DbLead, msgs: DbMessage[] = []): Lead {
+  const name = db?.name ?? "Unknown";
   return {
     id: db.id,
-    name: db.name,
-    avatar: db.avatar ?? db.name.slice(0, 2).toUpperCase(),
+    name,
+    avatar: db.avatar ?? name.slice(0, 2).toUpperCase(),
     channel: db.channel,
     status: db.status,
     score: db.score,
