@@ -85,8 +85,10 @@ export function useMessages(leadId: string | undefined) {
 
 function relTime(iso: string | null): string {
   if (!iso) return "";
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "";
+  const diff = Date.now() - t;
+  const m = Math.max(0, Math.floor(diff / 60000));
   if (m < 1) return "now";
   if (m < 60) return `${m}m`;
   const h = Math.floor(m / 60);
@@ -95,10 +97,11 @@ function relTime(iso: string | null): string {
 }
 
 export function dbLeadToLead(db: DbLead, msgs: DbMessage[] = []): Lead {
+  const name = db?.name ?? "Unknown";
   return {
     id: db.id,
-    name: db.name,
-    avatar: db.avatar ?? db.name.slice(0, 2).toUpperCase(),
+    name,
+    avatar: db.avatar ?? name.slice(0, 2).toUpperCase(),
     channel: db.channel,
     status: db.status,
     score: db.score,
