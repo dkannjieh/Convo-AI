@@ -14,7 +14,7 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
-  Headphones, Eye, Loader2,
+  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
@@ -41,6 +41,8 @@ function InboxPage() {
   const [aiTyping, setAiTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
+  const [mobileChat, setMobileChat] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   // Seed local state from DB once
   useEffect(() => {
@@ -77,7 +79,7 @@ function InboxPage() {
     return leads;
   }, [leads, filter]);
 
-  useEffect(() => { if (id) setActiveId(id); }, [id]);
+  useEffect(() => { if (id) { setActiveId(id); setMobileChat(true); } }, [id]);
 
   if (leadsLoading || !active) {
     return (
@@ -225,7 +227,8 @@ function InboxPage() {
   return (
     <div className="flex h-full">
       {/* Lead list */}
-      <aside className="w-72 xl:w-80 shrink-0 border-r border-border bg-card/40 flex flex-col">
+      <aside className={`${mobileChat ? "hidden" : "flex"} md:flex w-full md:w-72 xl:w-80 shrink-0 border-r border-border bg-card/40 flex-col`}>
+
         <div className="p-4 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground mb-2">Inbox · {filtered.length}</div>
           <div className="flex gap-1 p-1 bg-secondary rounded-xl text-xs">
@@ -244,7 +247,8 @@ function InboxPage() {
           {filtered.map((l) => (
             <button
               key={l.id}
-              onClick={() => setActiveId(l.id)}
+              onClick={() => { setActiveId(l.id); setMobileChat(true); }}
+
               className={`w-full text-left p-3 rounded-xl transition flex gap-3 ${
                 l.id === activeId ? "bg-foreground/[0.04] ring-1 ring-ring/20" : "hover:bg-accent"
               }`}
@@ -274,21 +278,34 @@ function InboxPage() {
       </aside>
 
       {/* Chat */}
-      <section className="flex-1 flex flex-col min-w-0 bg-background">
-        <header className="h-16 border-b border-border px-5 flex items-center gap-3 bg-card/40 backdrop-blur-xl">
-          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-background grid place-items-center text-xs font-semibold">
+      <section className={`${mobileChat ? "flex" : "hidden"} md:flex flex-1 flex-col min-w-0 bg-background`}>
+        <header className="min-h-16 border-b border-border px-3 md:px-5 py-2 md:py-0 flex items-center gap-2 md:gap-3 bg-card/40 backdrop-blur-xl">
+          <button
+            onClick={() => setMobileChat(false)}
+            aria-label="Back to conversations"
+            className="md:hidden h-9 w-9 shrink-0 grid place-items-center rounded-xl hover:bg-accent transition"
+          >
+            <ArrowLeft className="h-4 w-4 text-muted-foreground" />
+          </button>
+          <div className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-background grid place-items-center text-xs font-semibold">
             {active.avatar}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="font-medium truncate">{active.name}</span>
-              <StatusBadge status={active.status} />
+              <span className="hidden sm:inline-flex"><StatusBadge status={active.status} /></span>
             </div>
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <ChannelIcon channel={active.channel} /> {active.product}
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+              <ChannelIcon channel={active.channel} /> <span className="truncate">{active.product}</span>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setDetailsOpen(true)}
+              className="xl:hidden inline-flex items-center gap-1.5 rounded-xl bg-secondary text-foreground px-2.5 py-2 text-xs font-medium ring-1 ring-border hover:bg-accent transition"
+            >
+              <PanelRight className="h-3.5 w-3.5" /> Details
+            </button>
             <button
               onClick={() => setAiOn(!aiOn)}
               aria-pressed={!aiOn}
@@ -299,13 +316,14 @@ function InboxPage() {
             >
               <span className={`h-1.5 w-1.5 rounded-full ${aiOn ? "bg-ai animate-pulse" : "bg-hot"}`} />
               {aiOn ? <Bot className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
-              {aiOn ? "Human Takeover" : "Human Mode · On"}
+              <span className="hidden sm:inline">{aiOn ? "Human Takeover" : "Human Mode · On"}</span>
             </button>
-            <button className="inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
+            <button className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
               <CheckCircle2 className="h-3.5 w-3.5" /> Mark won
             </button>
           </div>
         </header>
+
 
         {/* Customer-facing preview strip — always shows the "Talk to a real person" affordance the lead sees */}
         <div className="border-b border-border bg-ai-soft/40 px-5 py-2 flex items-center gap-2 text-[11px]">
@@ -321,7 +339,7 @@ function InboxPage() {
           <span className="text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
         </div>
 
-        <div className="flex-1 overflow-auto p-6 space-y-4">
+        <div className="flex-1 overflow-auto p-4 md:p-6 space-y-4">
           {active.messages.map((m) => (
             <ChatBubble
               key={m.id}
@@ -340,7 +358,7 @@ function InboxPage() {
           )}
         </div>
 
-        <div className="border-t border-border bg-card/50 backdrop-blur-xl p-4">
+        <div className="border-t border-border bg-card/50 backdrop-blur-xl p-3 md:p-4">
           {aiOn && (
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 text-ai font-medium">
@@ -378,8 +396,49 @@ function InboxPage() {
         </div>
       </section>
 
-      {/* CRM pane */}
+      {/* CRM pane — desktop */}
       <aside className="hidden xl:flex w-72 2xl:w-80 shrink-0 border-l border-border bg-card/40 flex-col overflow-auto">
+        <CrmPanelContent active={active} onCheckoutSync={simulateCheckoutSync} />
+      </aside>
+
+      {/* CRM pane — mobile/tablet slide-up drawer */}
+      {detailsOpen && (
+        <div className="xl:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          <button
+            aria-label="Close details"
+            onClick={() => setDetailsOpen(false)}
+            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
+          />
+          <div className="relative max-h-[85vh] w-full rounded-t-3xl bg-card border-t border-border shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
+            <div className="flex items-center gap-2 px-5 pt-4">
+              <span className="mx-auto h-1.5 w-10 rounded-full bg-border" />
+              <button
+                onClick={() => setDetailsOpen(false)}
+                className="absolute right-4 top-3 h-8 w-8 grid place-items-center rounded-xl hover:bg-accent transition"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-auto flex flex-col">
+              <CrmPanelContent active={active} onCheckoutSync={simulateCheckoutSync} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CrmPanelContent({
+  active,
+  onCheckoutSync,
+}: {
+  active: Lead;
+  onCheckoutSync: () => void;
+}) {
+  return (
+    <>
         <div className="p-5 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground">Lead intelligence</div>
           <div className="mt-1 flex items-baseline gap-2">
@@ -466,7 +525,7 @@ function InboxPage() {
             <Link2 className="h-4 w-4" /> Generate payment link
           </button>
           <button
-            onClick={simulateCheckoutSync}
+            onClick={onCheckoutSync}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-won text-background py-2.5 text-sm font-semibold hover:opacity-90 transition"
           >
             <CheckCircle2 className="h-4 w-4" /> Mark as won
@@ -480,10 +539,10 @@ function InboxPage() {
             </button>
           </div>
         </div>
-      </aside>
-    </div>
+    </>
   );
 }
+
 
 function SourceBadge({ source }: { source?: Lead["emailSource"] }) {
   if (!source) return null;
