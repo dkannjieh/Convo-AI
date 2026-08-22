@@ -245,7 +245,8 @@ function InboxPage() {
           {filtered.map((l) => (
             <button
               key={l.id}
-              onClick={() => setActiveId(l.id)}
+              onClick={() => { setActiveId(l.id); setMobileChat(true); }}
+
               className={`w-full text-left p-3 rounded-xl transition flex gap-3 ${
                 l.id === activeId ? "bg-foreground/[0.04] ring-1 ring-ring/20" : "hover:bg-accent"
               }`}
