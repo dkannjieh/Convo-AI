@@ -14,7 +14,7 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
-  Headphones, Eye, Loader2,
+  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
@@ -41,6 +41,8 @@ function InboxPage() {
   const [aiTyping, setAiTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
+  const [mobileChat, setMobileChat] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   // Seed local state from DB once
   useEffect(() => {
@@ -77,7 +79,7 @@ function InboxPage() {
     return leads;
   }, [leads, filter]);
 
-  useEffect(() => { if (id) setActiveId(id); }, [id]);
+  useEffect(() => { if (id) { setActiveId(id); setMobileChat(true); } }, [id]);
 
   if (leadsLoading || !active) {
     return (
@@ -307,14 +309,14 @@ function InboxPage() {
             <button
               onClick={() => setAiOn(!aiOn)}
               aria-pressed={!aiOn}
-              className={`relative hidden sm:inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
+              className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
                 aiOn ? "bg-ai/10 text-ai ring-ai/20 hover:bg-ai/15" : "bg-hot/10 text-hot ring-hot/25 hover:bg-hot/15"
               }`}
               title={aiOn ? "AI is replying. Click to take over as a human." : "You are replying. Click to hand back to AI."}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${aiOn ? "bg-ai animate-pulse" : "bg-hot"}`} />
               {aiOn ? <Bot className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
-              {aiOn ? "Human Takeover" : "Human Mode · On"}
+              <span className="hidden sm:inline">{aiOn ? "Human Takeover" : "Human Mode · On"}</span>
             </button>
             <button className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
               <CheckCircle2 className="h-3.5 w-3.5" /> Mark won
@@ -337,7 +339,7 @@ function InboxPage() {
           <span className="text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
         </div>
 
-        <div className="flex-1 overflow-auto p-6 space-y-4">
+        <div className="flex-1 overflow-auto p-4 md:p-6 space-y-4">
           {active.messages.map((m) => (
             <ChatBubble
               key={m.id}
@@ -356,7 +358,7 @@ function InboxPage() {
           )}
         </div>
 
-        <div className="border-t border-border bg-card/50 backdrop-blur-xl p-4">
+        <div className="border-t border-border bg-card/50 backdrop-blur-xl p-3 md:p-4">
           {aiOn && (
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 text-ai font-medium">
