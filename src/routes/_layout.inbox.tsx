@@ -276,25 +276,38 @@ function InboxPage() {
       </aside>
 
       {/* Chat */}
-      <section className="flex-1 flex flex-col min-w-0 bg-background">
-        <header className="h-16 border-b border-border px-5 flex items-center gap-3 bg-card/40 backdrop-blur-xl">
-          <div className="h-9 w-9 rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-background grid place-items-center text-xs font-semibold">
+      <section className={`${mobileChat ? "flex" : "hidden"} md:flex flex-1 flex-col min-w-0 bg-background`}>
+        <header className="min-h-16 border-b border-border px-3 md:px-5 py-2 md:py-0 flex items-center gap-2 md:gap-3 bg-card/40 backdrop-blur-xl">
+          <button
+            onClick={() => setMobileChat(false)}
+            aria-label="Back to conversations"
+            className="md:hidden h-9 w-9 shrink-0 grid place-items-center rounded-xl hover:bg-accent transition"
+          >
+            <ArrowLeft className="h-4 w-4 text-muted-foreground" />
+          </button>
+          <div className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-br from-foreground to-foreground/70 text-background grid place-items-center text-xs font-semibold">
             {active.avatar}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <span className="font-medium truncate">{active.name}</span>
-              <StatusBadge status={active.status} />
+              <span className="hidden sm:inline-flex"><StatusBadge status={active.status} /></span>
             </div>
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <ChannelIcon channel={active.channel} /> {active.product}
+            <div className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
+              <ChannelIcon channel={active.channel} /> <span className="truncate">{active.product}</span>
             </div>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => setDetailsOpen(true)}
+              className="xl:hidden inline-flex items-center gap-1.5 rounded-xl bg-secondary text-foreground px-2.5 py-2 text-xs font-medium ring-1 ring-border hover:bg-accent transition"
+            >
+              <PanelRight className="h-3.5 w-3.5" /> Details
+            </button>
             <button
               onClick={() => setAiOn(!aiOn)}
               aria-pressed={!aiOn}
-              className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
+              className={`relative hidden sm:inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
                 aiOn ? "bg-ai/10 text-ai ring-ai/20 hover:bg-ai/15" : "bg-hot/10 text-hot ring-hot/25 hover:bg-hot/15"
               }`}
               title={aiOn ? "AI is replying. Click to take over as a human." : "You are replying. Click to hand back to AI."}
@@ -303,11 +316,12 @@ function InboxPage() {
               {aiOn ? <Bot className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
               {aiOn ? "Human Takeover" : "Human Mode · On"}
             </button>
-            <button className="inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
+            <button className="hidden lg:inline-flex items-center gap-1.5 rounded-xl bg-won/10 text-won px-3 py-2 text-xs font-medium ring-1 ring-won/20 hover:bg-won/15 transition">
               <CheckCircle2 className="h-3.5 w-3.5" /> Mark won
             </button>
           </div>
         </header>
+
 
         {/* Customer-facing preview strip — always shows the "Talk to a real person" affordance the lead sees */}
         <div className="border-b border-border bg-ai-soft/40 px-5 py-2 flex items-center gap-2 text-[11px]">
