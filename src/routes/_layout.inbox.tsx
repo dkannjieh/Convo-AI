@@ -225,7 +225,8 @@ function InboxPage() {
   return (
     <div className="flex h-full">
       {/* Lead list */}
-      <aside className="w-72 xl:w-80 shrink-0 border-r border-border bg-card/40 flex flex-col">
+      <aside className={`${mobileChat ? "hidden" : "flex"} md:flex w-full md:w-72 xl:w-80 shrink-0 border-r border-border bg-card/40 flex-col`}>
+
         <div className="p-4 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground mb-2">Inbox · {filtered.length}</div>
           <div className="flex gap-1 p-1 bg-secondary rounded-xl text-xs">
