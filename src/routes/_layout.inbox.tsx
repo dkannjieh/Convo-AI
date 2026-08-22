@@ -378,8 +378,49 @@ function InboxPage() {
         </div>
       </section>
 
-      {/* CRM pane */}
+      {/* CRM pane — desktop */}
       <aside className="hidden xl:flex w-72 2xl:w-80 shrink-0 border-l border-border bg-card/40 flex-col overflow-auto">
+        <CrmPanelContent active={active} onCheckoutSync={simulateCheckoutSync} />
+      </aside>
+
+      {/* CRM pane — mobile/tablet slide-up drawer */}
+      {detailsOpen && (
+        <div className="xl:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          <button
+            aria-label="Close details"
+            onClick={() => setDetailsOpen(false)}
+            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
+          />
+          <div className="relative max-h-[85vh] w-full rounded-t-3xl bg-card border-t border-border shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-200">
+            <div className="flex items-center gap-2 px-5 pt-4">
+              <span className="mx-auto h-1.5 w-10 rounded-full bg-border" />
+              <button
+                onClick={() => setDetailsOpen(false)}
+                className="absolute right-4 top-3 h-8 w-8 grid place-items-center rounded-xl hover:bg-accent transition"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-auto flex flex-col">
+              <CrmPanelContent active={active} onCheckoutSync={simulateCheckoutSync} />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CrmPanelContent({
+  active,
+  onCheckoutSync,
+}: {
+  active: Lead;
+  onCheckoutSync: () => void;
+}) {
+  return (
+    <>
         <div className="p-5 border-b border-border">
           <div className="text-xs font-medium text-muted-foreground">Lead intelligence</div>
           <div className="mt-1 flex items-baseline gap-2">
@@ -466,7 +507,7 @@ function InboxPage() {
             <Link2 className="h-4 w-4" /> Generate payment link
           </button>
           <button
-            onClick={simulateCheckoutSync}
+            onClick={onCheckoutSync}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-won text-background py-2.5 text-sm font-semibold hover:opacity-90 transition"
           >
             <CheckCircle2 className="h-4 w-4" /> Mark as won
@@ -480,10 +521,10 @@ function InboxPage() {
             </button>
           </div>
         </div>
-      </aside>
-    </div>
+    </>
   );
 }
+
 
 function SourceBadge({ source }: { source?: Lead["emailSource"] }) {
   if (!source) return null;
