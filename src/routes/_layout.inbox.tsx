@@ -326,17 +326,17 @@ function InboxPage() {
 
 
         {/* Customer-facing preview strip — always shows the "Talk to a real person" affordance the lead sees */}
-        <div className="border-b border-border bg-ai-soft/40 px-5 py-2 flex items-center gap-2 text-[11px]">
-          <span className="inline-flex items-center gap-1 text-muted-foreground">
-            <Eye className="h-3 w-3" /> Customer sees:
+        <div className="border-b border-border bg-ai-soft/40 px-3 md:px-5 py-2 flex items-center gap-2 text-[11px] overflow-hidden">
+          <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
+            <Eye className="h-3 w-3" /> <span className="hidden sm:inline">Customer sees:</span>
           </span>
           <button
             onClick={() => setAiOn(false)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-card ring-1 ring-border px-2.5 py-1 font-medium text-foreground hover:ring-ai/40 hover:text-ai transition"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-card ring-1 ring-border px-2.5 py-1 font-medium text-foreground hover:ring-ai/40 hover:text-ai transition"
           >
             <Headphones className="h-3 w-3" /> Talk to a real person
           </button>
-          <span className="text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
+          <span className="hidden md:inline text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
         </div>
 
         <div className="flex-1 overflow-auto p-4 md:p-6 space-y-4">
