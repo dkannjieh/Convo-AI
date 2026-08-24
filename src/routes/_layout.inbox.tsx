@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { z } from "zod";
 import {
   products,
@@ -10,6 +10,10 @@ import {
   type MessageCard,
 } from "@/lib/mock-data";
 import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage } from "@/lib/data/workspace";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { generateAiReply } from "@/lib/ai/reply.functions";
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
@@ -43,6 +47,41 @@ function InboxPage() {
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
   const [mobileChat, setMobileChat] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const generateReply = useServerFn(generateAiReply);
+  const aiRunnerRef = useRef<(leadId: string) => void>(() => {});
+
+  // Incoming customer messages → auto AI reply when AI is active (not on Human Takeover)
+  useEffect(() => {
+    if (!activeId) return;
+    const channel = supabase
+      .channel(`inbox-messages-${activeId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `lead_id=eq.${activeId}` },
+        (payload) => {
+          const row = payload.new as { id: string; from_role: string; body: string | null };
+          if (row.from_role !== "lead") return;
+          setLeads((prev) =>
+            prev.map((l) =>
+              l.id === activeId
+                ? l.messages.some((m) => m.id === row.id)
+                  ? l
+                  : {
+                      ...l,
+                      messages: [...l.messages, { id: row.id, from: "lead", text: row.body ?? "", at: "now" } as Message],
+                      lastMessage: row.body ?? "",
+                      lastAt: "now",
+                    }
+                : l,
+            ),
+          );
+          aiRunnerRef.current(activeId);
+        },
+      )
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [activeId]);
+
 
   // Seed local state from DB once
   useEffect(() => {
@@ -115,12 +154,42 @@ function InboxPage() {
     setDraft("");
   };
 
-  const triggerAi = () => {
+  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
+  const runAiReply = async (leadId: string) => {
     setAiTyping(true);
-    setTimeout(() => {
+    const started = Date.now();
+    try {
+      const res = await generateReply({ data: { lead_id: leadId } });
+      const wait = Math.max(0, 1400 - (Date.now() - started));
+      await new Promise((r) => setTimeout(r, wait));
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === leadId
+            ? {
+                ...l,
+                messages: [...l.messages, { id: res.id, from: "ai", text: res.reply, at: "now" } as Message],
+                lastMessage: res.reply,
+                lastAt: "now",
+              }
+            : l,
+        ),
+      );
+    } catch (err) {
+      console.error("generate-ai-reply failed", err);
+      toast.error(err instanceof Error ? err.message : "Couldn't generate an AI reply.");
+    } finally {
       setAiTyping(false);
-      sendText("Absolutely — I can have it dispatched tomorrow with delivery by Friday. Want me to generate the payment link?", "ai");
-    }, 1800);
+    }
+  };
+
+  aiRunnerRef.current = (leadId: string) => {
+    if (!aiOn) return;
+    void runAiReply(leadId);
+  };
+
+  const triggerAi = () => {
+    if (!activeId) return;
+    void runAiReply(activeId);
   };
 
   // ----- Matchmaker -----
