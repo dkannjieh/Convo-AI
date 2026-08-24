@@ -115,12 +115,37 @@ function InboxPage() {
     setDraft("");
   };
 
-  const triggerAi = () => {
+  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
+  const runAiReply = async (leadId: string) => {
     setAiTyping(true);
-    setTimeout(() => {
+    const started = Date.now();
+    try {
+      const res = await generateReply({ data: { lead_id: leadId } });
+      const wait = Math.max(0, 1400 - (Date.now() - started));
+      await new Promise((r) => setTimeout(r, wait));
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === leadId
+            ? {
+                ...l,
+                messages: [...l.messages, { id: res.id, from: "ai", text: res.reply, at: "now" } as Message],
+                lastMessage: res.reply,
+                lastAt: "now",
+              }
+            : l,
+        ),
+      );
+    } catch (err) {
+      console.error("generate-ai-reply failed", err);
+      toast.error(err instanceof Error ? err.message : "Couldn't generate an AI reply.");
+    } finally {
       setAiTyping(false);
-      sendText("Absolutely — I can have it dispatched tomorrow with delivery by Friday. Want me to generate the payment link?", "ai");
-    }, 1800);
+    }
+  };
+
+  const triggerAi = () => {
+    if (!activeId) return;
+    void runAiReply(activeId);
   };
 
   // ----- Matchmaker -----
