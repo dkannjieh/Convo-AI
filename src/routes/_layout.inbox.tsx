@@ -47,6 +47,41 @@ function InboxPage() {
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
   const [mobileChat, setMobileChat] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const generateReply = useServerFn(generateAiReply);
+  const aiRunnerRef = useRef<(leadId: string) => void>(() => {});
+
+  // Incoming customer messages → auto AI reply when AI is active (not on Human Takeover)
+  useEffect(() => {
+    if (!activeId) return;
+    const channel = supabase
+      .channel(`inbox-messages-${activeId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "messages", filter: `lead_id=eq.${activeId}` },
+        (payload) => {
+          const row = payload.new as { id: string; from_role: string; body: string | null };
+          if (row.from_role !== "lead") return;
+          setLeads((prev) =>
+            prev.map((l) =>
+              l.id === activeId
+                ? l.messages.some((m) => m.id === row.id)
+                  ? l
+                  : {
+                      ...l,
+                      messages: [...l.messages, { id: row.id, from: "lead", text: row.body ?? "", at: "now" } as Message],
+                      lastMessage: row.body ?? "",
+                      lastAt: "now",
+                    }
+                : l,
+            ),
+          );
+          aiRunnerRef.current(activeId);
+        },
+      )
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [activeId]);
+
 
   // Seed local state from DB once
   useEffect(() => {
