@@ -182,6 +182,11 @@ function InboxPage() {
     }
   };
 
+  aiRunnerRef.current = (leadId: string) => {
+    if (!aiOn) return;
+    void runAiReply(leadId);
+  };
+
   const triggerAi = () => {
     if (!activeId) return;
     void runAiReply(activeId);
