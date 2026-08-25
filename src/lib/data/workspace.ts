@@ -280,6 +280,36 @@ export function useCreateCatalogItem() {
   });
 }
 
+/**
+ * Every message belongs to a conversation. Returns the lead's existing
+ * conversation id, creating one (matching the lead's channel) if needed.
+ */
+export async function ensureConversationId(workspaceId: string, leadId: string): Promise<string> {
+  const { data: existing, error } = await supabase
+    .from("conversations")
+    .select("id")
+    .eq("lead_id", leadId)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (existing?.id) return existing.id;
+
+  const { data: lead } = await supabase
+    .from("leads")
+    .select("channel")
+    .eq("id", leadId)
+    .maybeSingle();
+
+  const { data: created, error: createErr } = await supabase
+    .from("conversations")
+    .insert({ workspace_id: workspaceId, lead_id: leadId, channel: lead?.channel ?? "website" } as never)
+    .select("id")
+    .single();
+  if (createErr) throw createErr;
+  return (created as { id: string }).id;
+}
+
 export function useSendMessage() {
   const qc = useQueryClient();
   return useMutation({
@@ -289,7 +319,8 @@ export function useSendMessage() {
       from_role: "lead" | "ai" | "human";
       body: string;
     }) => {
-      const { error } = await supabase.from("messages").insert(input as never);
+      const conversation_id = await ensureConversationId(input.workspace_id, input.lead_id);
+      const { error } = await supabase.from("messages").insert({ ...input, conversation_id } as never);
       if (error) throw error;
     },
     onSuccess: (_d, vars) => {
@@ -298,3 +329,4 @@ export function useSendMessage() {
     },
   });
 }
+
