@@ -64,7 +64,9 @@ function InboxPage() {
         (payload) => {
           const row = payload.new as { id: string; from_role: string; body: string | null };
           if (row.from_role !== "lead") return;
+          if (locallyHandledRef.current.has(row.id)) return;
           setLeads((prev) =>
+
             prev.map((l) =>
               l.id === activeId
                 ? l.messages.some((m) => m.id === row.id)
