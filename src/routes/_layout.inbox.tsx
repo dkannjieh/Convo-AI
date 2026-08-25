@@ -154,6 +154,42 @@ function InboxPage() {
     setDraft("");
   };
 
+  // TEMPORARY test tool — simulates a message arriving from the customer's channel
+  const simulateIncoming = async () => {
+    const text = testDraft.trim();
+    if (!text || !workspace || !activeId) return;
+    setTestDraft("");
+    try {
+      const { data: row, error } = await supabase
+        .from("messages")
+        .insert({ workspace_id: workspace.id, lead_id: activeId, from_role: "lead", body: text } as never)
+        .select("id")
+        .single();
+      if (error) throw error;
+      const insertedId = (row as { id: string } | null)?.id ?? crypto.randomUUID();
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === activeId
+            ? l.messages.some((m) => m.id === insertedId)
+              ? l
+              : {
+                  ...l,
+                  messages: [...l.messages, { id: insertedId, from: "lead", text, at: "now" } as Message],
+                  lastMessage: text,
+                  lastAt: "now",
+                }
+            : l,
+        ),
+      );
+      updateLead.mutate({ id: activeId, last_message: text, last_at: "now", last_activity_at: new Date().toISOString() });
+      if (aiOn) void runAiReply(activeId);
+    } catch (err) {
+      console.error("simulate incoming failed", err);
+      toast.error(err instanceof Error ? err.message : "Couldn't simulate the customer message.");
+    }
+  };
+
+
   // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
   const runAiReply = async (leadId: string) => {
     setAiTyping(true);
