@@ -275,7 +275,7 @@ export type Database = {
         Row: {
           body: string | null
           card: Json | null
-          conversation_id: string | null
+          conversation_id: string
           created_at: string
           from_role: string
           id: string
@@ -285,7 +285,7 @@ export type Database = {
         Insert: {
           body?: string | null
           card?: Json | null
-          conversation_id?: string | null
+          conversation_id: string
           created_at?: string
           from_role: string
           id?: string
@@ -295,7 +295,7 @@ export type Database = {
         Update: {
           body?: string | null
           card?: Json | null
-          conversation_id?: string | null
+          conversation_id?: string
           created_at?: string
           from_role?: string
           id?: string
