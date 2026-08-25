@@ -172,6 +172,8 @@ function InboxPage() {
         .single();
       if (error) throw error;
       const insertedId = (row as { id: string } | null)?.id ?? crypto.randomUUID();
+      locallyHandledRef.current.add(insertedId);
+
       setLeads((prev) =>
         prev.map((l) =>
           l.id === activeId
