@@ -44,11 +44,14 @@ function InboxPage() {
   const [aiOn, setAiOn] = useState(true);
   const [aiTyping, setAiTyping] = useState(false);
   const [draft, setDraft] = useState("");
+  const [testDraft, setTestDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
   const [mobileChat, setMobileChat] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const generateReply = useServerFn(generateAiReply);
   const aiRunnerRef = useRef<(leadId: string) => void>(() => {});
+  const locallyHandledRef = useRef<Set<string>>(new Set());
+
 
   // Incoming customer messages → auto AI reply when AI is active (not on Human Takeover)
   useEffect(() => {
