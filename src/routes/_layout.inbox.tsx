@@ -18,7 +18,7 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
-  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X,
+  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X, FlaskConical,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_layout/inbox")({
@@ -44,11 +44,14 @@ function InboxPage() {
   const [aiOn, setAiOn] = useState(true);
   const [aiTyping, setAiTyping] = useState(false);
   const [draft, setDraft] = useState("");
+  const [testDraft, setTestDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
   const [mobileChat, setMobileChat] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const generateReply = useServerFn(generateAiReply);
   const aiRunnerRef = useRef<(leadId: string) => void>(() => {});
+  const locallyHandledRef = useRef<Set<string>>(new Set());
+
 
   // Incoming customer messages → auto AI reply when AI is active (not on Human Takeover)
   useEffect(() => {
@@ -61,7 +64,9 @@ function InboxPage() {
         (payload) => {
           const row = payload.new as { id: string; from_role: string; body: string | null };
           if (row.from_role !== "lead") return;
+          if (locallyHandledRef.current.has(row.id)) return;
           setLeads((prev) =>
+
             prev.map((l) =>
               l.id === activeId
                 ? l.messages.some((m) => m.id === row.id)
@@ -153,6 +158,44 @@ function InboxPage() {
     sendText(draft.trim(), "human");
     setDraft("");
   };
+
+  // TEMPORARY test tool — simulates a message arriving from the customer's channel
+  const simulateIncoming = async () => {
+    const text = testDraft.trim();
+    if (!text || !workspace || !activeId) return;
+    setTestDraft("");
+    try {
+      const { data: row, error } = await supabase
+        .from("messages")
+        .insert({ workspace_id: workspace.id, lead_id: activeId, from_role: "lead", body: text } as never)
+        .select("id")
+        .single();
+      if (error) throw error;
+      const insertedId = (row as { id: string } | null)?.id ?? crypto.randomUUID();
+      locallyHandledRef.current.add(insertedId);
+
+      setLeads((prev) =>
+        prev.map((l) =>
+          l.id === activeId
+            ? l.messages.some((m) => m.id === insertedId)
+              ? l
+              : {
+                  ...l,
+                  messages: [...l.messages, { id: insertedId, from: "lead", text, at: "now" } as Message],
+                  lastMessage: text,
+                  lastAt: "now",
+                }
+            : l,
+        ),
+      );
+      updateLead.mutate({ id: activeId, last_message: text, last_at: "now", last_activity_at: new Date().toISOString() });
+      if (aiOn) void runAiReply(activeId);
+    } catch (err) {
+      console.error("simulate incoming failed", err);
+      toast.error(err instanceof Error ? err.message : "Couldn't simulate the customer message.");
+    }
+  };
+
 
   // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
   const runAiReply = async (leadId: string) => {
@@ -462,7 +505,37 @@ function InboxPage() {
               </button>
             </div>
           </div>
+
+          {/* Test mode — temporary simulator for incoming customer messages */}
+          <div className="mt-3 rounded-xl border border-dashed border-warm/40 bg-warm/5 p-2.5">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warm/15 text-warm ring-1 ring-warm/30 px-2 py-0.5 font-semibold uppercase tracking-wide">
+                <FlaskConical className="h-3 w-3" /> Test mode
+              </span>
+              <span className="text-muted-foreground">
+                Simulate an incoming customer message — not the real channel.
+                {aiOn ? " AI will auto-reply." : " Human Takeover is on, so no AI reply."}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                value={testDraft}
+                onChange={(e) => setTestDraft(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void simulateIncoming(); } }}
+                placeholder={`Type as ${active.name}…`}
+                className="flex-1 min-w-0 rounded-lg bg-card border border-border focus:border-ring outline-none px-3 py-2 text-sm transition"
+              />
+              <button
+                onClick={() => void simulateIncoming()}
+                disabled={!testDraft.trim()}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-warm text-white px-3 py-2 text-xs font-medium hover:opacity-90 disabled:opacity-40 transition"
+              >
+                Send as customer <Send className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
         </div>
+
       </section>
 
       {/* CRM pane — desktop */}
