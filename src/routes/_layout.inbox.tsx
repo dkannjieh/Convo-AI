@@ -9,7 +9,7 @@ import {
   type Message,
   type MessageCard,
 } from "@/lib/mock-data";
-import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage } from "@/lib/data/workspace";
+import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage, ensureConversationId } from "@/lib/data/workspace";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -165,9 +165,10 @@ function InboxPage() {
     if (!text || !workspace || !activeId) return;
     setTestDraft("");
     try {
+      const conversationId = await ensureConversationId(workspace.id, activeId);
       const { data: row, error } = await supabase
         .from("messages")
-        .insert({ workspace_id: workspace.id, lead_id: activeId, from_role: "lead", body: text } as never)
+        .insert({ workspace_id: workspace.id, lead_id: activeId, conversation_id: conversationId, from_role: "lead", body: text } as never)
         .select("id")
         .single();
       if (error) throw error;

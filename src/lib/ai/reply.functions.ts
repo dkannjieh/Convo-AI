@@ -40,12 +40,35 @@ export const generateAiReply = createServerFn({ method: "POST" })
 
     const { data: lead, error: leadErr } = await supabase
       .from("leads")
-      .select("id, name, workspace_id, product")
+      .select("id, name, workspace_id, product, channel")
       .eq("id", leadId)
       .maybeSingle();
     if (leadErr) throw new Error(leadErr.message);
     if (!lead) throw new Error("Lead not found.");
     workspaceId = workspaceId ?? lead.workspace_id;
+
+    // Every message belongs to a conversation — resolve or create the lead's thread
+    if (!conversationId) {
+      const { data: existing } = await supabase
+        .from("conversations")
+        .select("id")
+        .eq("lead_id", leadId)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (existing?.id) {
+        conversationId = existing.id;
+      } else {
+        const { data: created, error: convErr } = await supabase
+          .from("conversations")
+          .insert({ workspace_id: workspaceId, lead_id: leadId, channel: lead.channel ?? "website" })
+          .select("id")
+          .single();
+        if (convErr) throw new Error(convErr.message);
+        conversationId = created.id;
+      }
+    }
+
 
     const [{ data: workspace }, { data: history }, { data: catalog }] = await Promise.all([
       supabase
@@ -56,7 +79,7 @@ export const generateAiReply = createServerFn({ method: "POST" })
       supabase
         .from("messages")
         .select("from_role, body")
-        .eq("lead_id", leadId)
+        .eq("conversation_id", conversationId)
         .order("created_at", { ascending: true })
         .limit(40),
       supabase
