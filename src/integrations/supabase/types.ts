@@ -115,22 +115,28 @@ export type Database = {
         Row: {
           channel: string
           created_at: string
+          human_takeover: boolean
           id: string
           lead_id: string
+          visitor_token: string | null
           workspace_id: string
         }
         Insert: {
           channel?: string
           created_at?: string
+          human_takeover?: boolean
           id?: string
           lead_id: string
+          visitor_token?: string | null
           workspace_id: string
         }
         Update: {
           channel?: string
           created_at?: string
+          human_takeover?: boolean
           id?: string
           lead_id?: string
+          visitor_token?: string | null
           workspace_id?: string
         }
         Relationships: [
@@ -336,6 +342,7 @@ export type Database = {
           name: string
           owner_id: string
           require_discount_approval: boolean
+          widget_key: string
         }
         Insert: {
           ai_persona?: string
@@ -346,6 +353,7 @@ export type Database = {
           name?: string
           owner_id: string
           require_discount_approval?: boolean
+          widget_key?: string
         }
         Update: {
           ai_persona?: string
@@ -356,6 +364,7 @@ export type Database = {
           name?: string
           owner_id?: string
           require_discount_approval?: boolean
+          widget_key?: string
         }
         Relationships: []
       }
