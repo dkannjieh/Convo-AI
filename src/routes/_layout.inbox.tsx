@@ -9,7 +9,7 @@ import {
   type Message,
   type MessageCard,
 } from "@/lib/mock-data";
-import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage } from "@/lib/data/workspace";
+import { useLeads, useMessages, dbLeadToLead, useWorkspace, useUpdateLead, useSendMessage, ensureConversationId } from "@/lib/data/workspace";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
