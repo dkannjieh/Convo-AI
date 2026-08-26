@@ -79,7 +79,7 @@ export const generateAiReply = createServerFn({ method: "POST" })
       supabase
         .from("messages")
         .select("from_role, body")
-        .eq("lead_id", leadId)
+        .eq("conversation_id", conversationId)
         .order("created_at", { ascending: true })
         .limit(40),
       supabase
