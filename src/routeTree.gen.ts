@@ -20,6 +20,7 @@ import { Route as LayoutFollowUpsRouteImport } from './routes/_layout.follow-ups
 import { Route as LayoutCrmRouteImport } from './routes/_layout.crm'
 import { Route as LayoutCampaignsRouteImport } from './routes/_layout.campaigns'
 import { Route as LayoutAiBrainRouteImport } from './routes/_layout.ai-brain'
+import { Route as ApiPublicWidgetMessageRouteImport } from './routes/api/public/widget/message'
 
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
@@ -75,6 +76,11 @@ const LayoutAiBrainRoute = LayoutAiBrainRouteImport.update({
   path: '/ai-brain',
   getParentRoute: () => LayoutRoute,
 } as any)
+const ApiPublicWidgetMessageRoute = ApiPublicWidgetMessageRouteImport.update({
+  id: '/api/public/widget/message',
+  path: '/api/public/widget/message',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof LayoutInboxRoute
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_layout/insights': typeof LayoutInsightsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/insights'
     | '/settings'
+    | '/api/public/widget/message'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/settings'
     | '/'
+    | '/api/public/widget/message'
   id:
     | '__root__'
     | '/_layout'
@@ -152,12 +163,14 @@ export interface FileRouteTypes {
     | '/_layout/insights'
     | '/_layout/settings'
     | '/_layout/'
+    | '/api/public/widget/message'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
+  ApiPublicWidgetMessageRoute: typeof ApiPublicWidgetMessageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAiBrainRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/api/public/widget/message': {
+      id: '/api/public/widget/message'
+      path: '/api/public/widget/message'
+      fullPath: '/api/public/widget/message'
+      preLoaderRoute: typeof ApiPublicWidgetMessageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -271,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
+  ApiPublicWidgetMessageRoute: ApiPublicWidgetMessageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
