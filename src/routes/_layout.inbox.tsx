@@ -165,9 +165,10 @@ function InboxPage() {
     if (!text || !workspace || !activeId) return;
     setTestDraft("");
     try {
+      const conversationId = await ensureConversationId(workspace.id, activeId);
       const { data: row, error } = await supabase
         .from("messages")
-        .insert({ workspace_id: workspace.id, lead_id: activeId, from_role: "lead", body: text } as never)
+        .insert({ workspace_id: workspace.id, lead_id: activeId, conversation_id: conversationId, from_role: "lead", body: text } as never)
         .select("id")
         .single();
       if (error) throw error;
