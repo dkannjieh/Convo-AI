@@ -71,14 +71,20 @@ export function buildMessages(
   ];
 }
 
+/** Shown to the customer when the AI can't answer, so the chat never goes silent. */
+export const FALLBACK_REPLY =
+  "I'm having trouble finding that right now — connecting you with the team. Someone will follow up here shortly.";
+
 export async function callGemini(
   messages: { role: string; content: string }[],
+  timeoutMs = 20000,
 ): Promise<string> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI is not configured on this workspace.");
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
