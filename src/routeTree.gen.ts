@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WidgetRouteImport } from './routes/widget'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LayoutRouteImport } from './routes/_layout'
@@ -23,6 +24,11 @@ import { Route as LayoutAiBrainRouteImport } from './routes/_layout.ai-brain'
 import { Route as ApiPublicWidgetMessageRouteImport } from './routes/api/public/widget/message'
 import { Route as ApiPublicWidgetHistoryRouteImport } from './routes/api/public/widget/history'
 
+const WidgetRoute = WidgetRouteImport.update({
+  id: '/widget',
+  path: '/widget',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
   '/crm': typeof LayoutCrmRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
   '/crm': typeof LayoutCrmRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/_layout': typeof LayoutRouteWithChildren
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/_layout/ai-brain': typeof LayoutAiBrainRoute
   '/_layout/campaigns': typeof LayoutCampaignsRoute
   '/_layout/crm': typeof LayoutCrmRoute
@@ -138,6 +147,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/ai-brain'
     | '/campaigns'
     | '/crm'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
   to:
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/ai-brain'
     | '/campaigns'
     | '/crm'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/_layout'
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/_layout/ai-brain'
     | '/_layout/campaigns'
     | '/_layout/crm'
@@ -182,12 +194,20 @@ export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
+  WidgetRoute: typeof WidgetRoute
   ApiPublicWidgetHistoryRoute: typeof ApiPublicWidgetHistoryRoute
   ApiPublicWidgetMessageRoute: typeof ApiPublicWidgetMessageRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/widget': {
+      id: '/widget'
+      path: '/widget'
+      fullPath: '/widget'
+      preLoaderRoute: typeof WidgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -311,6 +331,7 @@ const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
+  WidgetRoute: WidgetRoute,
   ApiPublicWidgetHistoryRoute: ApiPublicWidgetHistoryRoute,
   ApiPublicWidgetMessageRoute: ApiPublicWidgetMessageRoute,
 }
