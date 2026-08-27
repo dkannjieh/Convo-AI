@@ -23,6 +23,7 @@ import { Route as LayoutCampaignsRouteImport } from './routes/_layout.campaigns'
 import { Route as LayoutAiBrainRouteImport } from './routes/_layout.ai-brain'
 import { Route as ApiPublicWidgetMessageRouteImport } from './routes/api/public/widget/message'
 import { Route as ApiPublicWidgetHistoryRouteImport } from './routes/api/public/widget/history'
+import { Route as ApiPublicWidgetEmbedRouteImport } from './routes/api/public/widget/embed'
 
 const WidgetRoute = WidgetRouteImport.update({
   id: '/widget',
@@ -93,6 +94,11 @@ const ApiPublicWidgetHistoryRoute = ApiPublicWidgetHistoryRouteImport.update({
   path: '/api/public/widget/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWidgetEmbedRoute = ApiPublicWidgetEmbedRouteImport.update({
+  id: '/api/public/widget/embed',
+  path: '/api/public/widget/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof LayoutInboxRoute
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
@@ -121,6 +128,7 @@ export interface FileRoutesByTo {
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
@@ -138,6 +146,7 @@ export interface FileRoutesById {
   '/_layout/insights': typeof LayoutInsightsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/insights'
     | '/settings'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   fileRoutesByTo: FileRoutesByTo
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/settings'
     | '/'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   id:
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/_layout/insights'
     | '/_layout/settings'
     | '/_layout/'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   fileRoutesById: FileRoutesById
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
   WidgetRoute: typeof WidgetRoute
+  ApiPublicWidgetEmbedRoute: typeof ApiPublicWidgetEmbedRoute
   ApiPublicWidgetHistoryRoute: typeof ApiPublicWidgetHistoryRoute
   ApiPublicWidgetMessageRoute: typeof ApiPublicWidgetMessageRoute
 }
@@ -299,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWidgetHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/widget/embed': {
+      id: '/api/public/widget/embed'
+      path: '/api/public/widget/embed'
+      fullPath: '/api/public/widget/embed'
+      preLoaderRoute: typeof ApiPublicWidgetEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -332,6 +352,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
   WidgetRoute: WidgetRoute,
+  ApiPublicWidgetEmbedRoute: ApiPublicWidgetEmbedRoute,
   ApiPublicWidgetHistoryRoute: ApiPublicWidgetHistoryRoute,
   ApiPublicWidgetMessageRoute: ApiPublicWidgetMessageRoute,
 }
