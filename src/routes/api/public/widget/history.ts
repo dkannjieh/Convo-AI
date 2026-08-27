@@ -12,7 +12,9 @@ export const Route = createFileRoute("/api/public/widget/history")({
         const url = new URL(request.url);
         const key = url.searchParams.get("widget_key");
         const token = url.searchParams.get("visitor_token");
-        if (!key) return json({ error: "Missing widget_key." }, 400);
+        const isUuid = (v: string) =>
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+        if (!key || !isUuid(key)) return json({ error: "Missing or invalid widget_key." }, 400);
 
         if (!token) {
           const config = await getWidgetConfig(key);

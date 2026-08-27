@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WidgetRouteImport } from './routes/widget'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as LayoutRouteImport } from './routes/_layout'
@@ -22,7 +23,13 @@ import { Route as LayoutCampaignsRouteImport } from './routes/_layout.campaigns'
 import { Route as LayoutAiBrainRouteImport } from './routes/_layout.ai-brain'
 import { Route as ApiPublicWidgetMessageRouteImport } from './routes/api/public/widget/message'
 import { Route as ApiPublicWidgetHistoryRouteImport } from './routes/api/public/widget/history'
+import { Route as ApiPublicWidgetEmbedRouteImport } from './routes/api/public/widget/embed'
 
+const WidgetRoute = WidgetRouteImport.update({
+  id: '/widget',
+  path: '/widget',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
@@ -87,11 +94,17 @@ const ApiPublicWidgetHistoryRoute = ApiPublicWidgetHistoryRouteImport.update({
   path: '/api/public/widget/history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWidgetEmbedRoute = ApiPublicWidgetEmbedRouteImport.update({
+  id: '/api/public/widget/embed',
+  path: '/api/public/widget/embed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
   '/crm': typeof LayoutCrmRoute
@@ -99,12 +112,14 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof LayoutInboxRoute
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/ai-brain': typeof LayoutAiBrainRoute
   '/campaigns': typeof LayoutCampaignsRoute
   '/crm': typeof LayoutCrmRoute
@@ -113,6 +128,7 @@ export interface FileRoutesByTo {
   '/insights': typeof LayoutInsightsRoute
   '/settings': typeof LayoutSettingsRoute
   '/': typeof LayoutIndexRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
@@ -121,6 +137,7 @@ export interface FileRoutesById {
   '/_layout': typeof LayoutRouteWithChildren
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/widget': typeof WidgetRoute
   '/_layout/ai-brain': typeof LayoutAiBrainRoute
   '/_layout/campaigns': typeof LayoutCampaignsRoute
   '/_layout/crm': typeof LayoutCrmRoute
@@ -129,6 +146,7 @@ export interface FileRoutesById {
   '/_layout/insights': typeof LayoutInsightsRoute
   '/_layout/settings': typeof LayoutSettingsRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/api/public/widget/embed': typeof ApiPublicWidgetEmbedRoute
   '/api/public/widget/history': typeof ApiPublicWidgetHistoryRoute
   '/api/public/widget/message': typeof ApiPublicWidgetMessageRoute
 }
@@ -138,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/ai-brain'
     | '/campaigns'
     | '/crm'
@@ -145,12 +164,14 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/insights'
     | '/settings'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/ai-brain'
     | '/campaigns'
     | '/crm'
@@ -159,6 +180,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/settings'
     | '/'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   id:
@@ -166,6 +188,7 @@ export interface FileRouteTypes {
     | '/_layout'
     | '/auth'
     | '/onboarding'
+    | '/widget'
     | '/_layout/ai-brain'
     | '/_layout/campaigns'
     | '/_layout/crm'
@@ -174,6 +197,7 @@ export interface FileRouteTypes {
     | '/_layout/insights'
     | '/_layout/settings'
     | '/_layout/'
+    | '/api/public/widget/embed'
     | '/api/public/widget/history'
     | '/api/public/widget/message'
   fileRoutesById: FileRoutesById
@@ -182,12 +206,21 @@ export interface RootRouteChildren {
   LayoutRoute: typeof LayoutRouteWithChildren
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
+  WidgetRoute: typeof WidgetRoute
+  ApiPublicWidgetEmbedRoute: typeof ApiPublicWidgetEmbedRoute
   ApiPublicWidgetHistoryRoute: typeof ApiPublicWidgetHistoryRoute
   ApiPublicWidgetMessageRoute: typeof ApiPublicWidgetMessageRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/widget': {
+      id: '/widget'
+      path: '/widget'
+      fullPath: '/widget'
+      preLoaderRoute: typeof WidgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
@@ -279,6 +312,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWidgetHistoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/widget/embed': {
+      id: '/api/public/widget/embed'
+      path: '/api/public/widget/embed'
+      fullPath: '/api/public/widget/embed'
+      preLoaderRoute: typeof ApiPublicWidgetEmbedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -311,6 +351,8 @@ const rootRouteChildren: RootRouteChildren = {
   LayoutRoute: LayoutRouteWithChildren,
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
+  WidgetRoute: WidgetRoute,
+  ApiPublicWidgetEmbedRoute: ApiPublicWidgetEmbedRoute,
   ApiPublicWidgetHistoryRoute: ApiPublicWidgetHistoryRoute,
   ApiPublicWidgetMessageRoute: ApiPublicWidgetMessageRoute,
 }
