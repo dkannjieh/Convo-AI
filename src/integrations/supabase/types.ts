@@ -113,29 +113,35 @@ export type Database = {
       }
       conversations: {
         Row: {
+          attention_reason: string | null
           channel: string
           created_at: string
           human_takeover: boolean
           id: string
           lead_id: string
+          needs_attention: boolean
           visitor_token: string | null
           workspace_id: string
         }
         Insert: {
+          attention_reason?: string | null
           channel?: string
           created_at?: string
           human_takeover?: boolean
           id?: string
           lead_id: string
+          needs_attention?: boolean
           visitor_token?: string | null
           workspace_id: string
         }
         Update: {
+          attention_reason?: string | null
           channel?: string
           created_at?: string
           human_takeover?: boolean
           id?: string
           lead_id?: string
+          needs_attention?: boolean
           visitor_token?: string | null
           workspace_id?: string
         }
