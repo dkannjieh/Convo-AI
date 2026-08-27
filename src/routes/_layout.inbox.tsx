@@ -420,7 +420,21 @@ function InboxPage() {
               <PanelRight className="h-3.5 w-3.5" /> Details
             </button>
             <button
-              onClick={() => setAiOn(!aiOn)}
+              onClick={() => {
+                const next = !aiOn;
+                setAiOn(next);
+                // Keep the website widget in sync: takeover means the AI stops replying there too.
+                if (workspace?.id && activeId) {
+                  void ensureConversationId(workspace.id, activeId)
+                    .then((cid) =>
+                      supabase
+                        .from("conversations")
+                        .update({ human_takeover: !next } as never)
+                        .eq("id", cid),
+                    )
+                    .catch((err) => console.error("takeover sync failed", err));
+                }
+              }}
               aria-pressed={!aiOn}
               className={`relative inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium transition ring-1 ${
                 aiOn ? "bg-ai/10 text-ai ring-ai/20 hover:bg-ai/15" : "bg-hot/10 text-hot ring-hot/25 hover:bg-hot/15"
