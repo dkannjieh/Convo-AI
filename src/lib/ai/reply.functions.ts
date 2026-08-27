@@ -161,5 +161,8 @@ export const generateAiReply = createServerFn({ method: "POST" })
       lead_id: leadId,
       reply,
       grounded_items: grounding.length,
+      fallback,
+      needs_attention: fallback,
+      failure_reason: failureReason,
     };
   });
