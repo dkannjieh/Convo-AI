@@ -115,7 +115,24 @@ export const generateAiReply = createServerFn({ method: "POST" })
       discountThreshold: workspace.discount_threshold,
     });
 
-    const reply = await callGemini(buildMessages(systemPrompt, rows));
+    // The customer must always get a visible answer. If generation fails or times
+    // out we send a safe fallback and flag the conversation for the owner.
+    let reply: string;
+    let fallback = false;
+    let failureReason: string | null = null;
+    try {
+      reply = await callGemini(buildMessages(systemPrompt, rows));
+    } catch (err) {
+      const { FALLBACK_REPLY } = await import("./reply.server");
+      reply = FALLBACK_REPLY;
+      fallback = true;
+      failureReason = err instanceof Error ? err.message : "AI generation failed.";
+      console.error("[generate-ai-reply] falling back", failureReason);
+      await supabase
+        .from("conversations")
+        .update({ needs_attention: true, attention_reason: failureReason } as never)
+        .eq("id", conversationId);
+    }
 
     const { data: inserted, error: insertErr } = await supabase
       .from("messages")
