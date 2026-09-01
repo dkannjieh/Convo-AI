@@ -260,7 +260,7 @@ function InboxPage() {
       await holdTyping();
       // Server function itself was unreachable — post the fallback from the client
       // so the conversation never goes silent, and flag it for the owner.
-      let localId = crypto.randomUUID();
+      let localId: string = crypto.randomUUID();
       try {
         if (workspace?.id) {
           const conversationId = await ensureConversationId(workspace.id, leadId);
