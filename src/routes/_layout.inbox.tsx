@@ -198,29 +198,74 @@ function InboxPage() {
   };
 
 
-  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
+  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation.
+  // The customer always gets a visible reply: on failure we post the fallback message
+  // and flag the conversation so the owner can step in.
   const runAiReply = async (leadId: string) => {
     setAiTyping(true);
     const started = Date.now();
-    try {
-      const res = await generateReply({ data: { lead_id: leadId } });
-      const wait = Math.max(0, 1400 - (Date.now() - started));
-      await new Promise((r) => setTimeout(r, wait));
+    const appendAi = (id: string, text: string) => {
       setLeads((prev) =>
         prev.map((l) =>
           l.id === leadId
             ? {
                 ...l,
-                messages: [...l.messages, { id: res.id, from: "ai", text: res.reply, at: "now" } as Message],
-                lastMessage: res.reply,
+                messages: [...l.messages, { id, from: "ai", text, at: "now" } as Message],
+                lastMessage: text,
                 lastAt: "now",
               }
             : l,
         ),
       );
+    };
+    const holdTyping = async () => {
+      const wait = Math.max(0, 1400 - (Date.now() - started));
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    };
+
+    try {
+      const res = await generateReply({ data: { lead_id: leadId } });
+      await holdTyping();
+      appendAi(res.id, res.reply);
+      if (res.fallback) {
+        setNeedsAttention(true);
+        toast.warning("AI couldn't answer — fallback sent, this chat needs your attention.");
+      }
     } catch (err) {
       console.error("generate-ai-reply failed", err);
-      toast.error(err instanceof Error ? err.message : "Couldn't generate an AI reply.");
+      await holdTyping();
+      // Server function itself was unreachable — post the fallback from the client
+      // so the conversation never goes silent, and flag it for the owner.
+      let localId = crypto.randomUUID();
+      try {
+        if (workspace?.id) {
+          const conversationId = await ensureConversationId(workspace.id, leadId);
+          const { data: row } = await supabase
+            .from("messages")
+            .insert({
+              workspace_id: workspace.id,
+              lead_id: leadId,
+              conversation_id: conversationId,
+              from_role: "ai",
+              body: AI_FALLBACK_REPLY,
+            } as never)
+            .select("id")
+            .single();
+          localId = (row as { id: string } | null)?.id ?? localId;
+          await supabase
+            .from("conversations")
+            .update({
+              needs_attention: true,
+              attention_reason: err instanceof Error ? err.message : "AI reply failed",
+            } as never)
+            .eq("id", conversationId);
+        }
+      } catch (persistErr) {
+        console.error("fallback persist failed", persistErr);
+      }
+      appendAi(localId, AI_FALLBACK_REPLY);
+      setNeedsAttention(true);
+      toast.warning("AI couldn't answer — fallback sent, this chat needs your attention.");
     } finally {
       setAiTyping(false);
     }
