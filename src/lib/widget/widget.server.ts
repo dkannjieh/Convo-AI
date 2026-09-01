@@ -2,7 +2,7 @@
 // Callers are anonymous website visitors, so every request is scoped by the
 // workspace's public widget_key and an opaque per-visitor token.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { buildMessages, buildSystemPrompt, callGemini } from "@/lib/ai/reply.server";
+import { FALLBACK_REPLY, buildMessages, buildSystemPrompt, callGemini } from "@/lib/ai/reply.server";
 
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -234,6 +234,7 @@ export async function handleVisitorMessage(input: {
     visitor,
     reply: { id: aiMsg.id, from: "ai" as const, text: replyText, at: aiMsg.created_at },
     human_takeover: false,
+    fallback,
     status: 200 as const,
   };
 }
