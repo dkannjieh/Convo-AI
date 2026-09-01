@@ -14,16 +14,17 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { generateAiReply } from "@/lib/ai/reply.functions";
-/** Kept in sync with FALLBACK_REPLY in src/lib/ai/reply.server.ts */
-const AI_FALLBACK_REPLY =
-  "I'm having trouble finding that right now — connecting you with the team. Someone will follow up here shortly.";
-
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
   Headphones, Eye, Loader2, ArrowLeft, PanelRight, X, FlaskConical, AlertTriangle,
 } from "lucide-react";
+
+/** Kept in sync with FALLBACK_REPLY in src/lib/ai/reply.server.ts */
+const AI_FALLBACK_REPLY =
+  "I'm having trouble finding that right now — connecting you with the team. Someone will follow up here shortly.";
+
 
 export const Route = createFileRoute("/_layout/inbox")({
   validateSearch: z.object({ id: z.string().optional() }),
