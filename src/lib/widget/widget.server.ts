@@ -191,15 +191,21 @@ export async function handleVisitorMessage(input: {
     discountThreshold: workspace.discount_threshold,
   });
 
+  // The visitor must always see a reply. If generation fails or times out we
+  // send the fallback message and flag the conversation for the owner.
   let replyText: string;
+  let fallback = false;
   try {
     replyText = await callGemini(buildMessages(systemPrompt, history ?? []));
   } catch (err) {
-    return {
-      error: err instanceof Error ? err.message : "AI is unavailable right now.",
-      status: 503 as const,
-      visitor,
-    };
+    const reason = err instanceof Error ? err.message : "AI is unavailable right now.";
+    console.error("[widget] AI reply fallback", reason);
+    replyText = FALLBACK_REPLY;
+    fallback = true;
+    await supabaseAdmin
+      .from("conversations")
+      .update({ needs_attention: true, attention_reason: reason } as never)
+      .eq("id", convo.id);
   }
 
   const { data: aiMsg, error: aiErr } = await supabaseAdmin
