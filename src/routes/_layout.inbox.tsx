@@ -43,6 +43,7 @@ function InboxPage() {
   const [filter, setFilter] = useState<"all" | "hot" | "unread">("all");
   const [aiOn, setAiOn] = useState(true);
   const [aiTyping, setAiTyping] = useState(false);
+  const [needsAttention, setNeedsAttention] = useState(false);
   const [draft, setDraft] = useState("");
   const [testDraft, setTestDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
@@ -124,6 +125,9 @@ function InboxPage() {
   }, [leads, filter]);
 
   useEffect(() => { if (id) { setActiveId(id); setMobileChat(true); } }, [id]);
+
+  // The attention flag is per-conversation
+  useEffect(() => { setNeedsAttention(false); }, [activeId]);
 
   if (leadsLoading || !active) {
     return (
@@ -510,6 +514,30 @@ function InboxPage() {
           </button>
           <span className="hidden md:inline text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
         </div>
+
+        {needsAttention && (
+          <div className="border-b border-hot/25 bg-hot/10 px-3 md:px-5 py-2 flex items-center gap-2 text-[11px] text-hot font-medium">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>AI couldn't answer this one — a fallback reply was sent. This chat needs your attention.</span>
+            <button
+              onClick={async () => {
+                setNeedsAttention(false);
+                if (workspace?.id && activeId) {
+                  try {
+                    const cid = await ensureConversationId(workspace.id, activeId);
+                    await supabase
+                      .from("conversations")
+                      .update({ needs_attention: false, attention_reason: null } as never)
+                      .eq("id", cid);
+                  } catch (err) { console.error("clear attention failed", err); }
+                }
+              }}
+              className="ml-auto shrink-0 rounded-lg bg-card px-2 py-1 ring-1 ring-hot/25 hover:bg-hot/5 transition"
+            >
+              Mark handled
+            </button>
+          </div>
+        )}
 
         <div className="flex-1 overflow-auto p-4 md:p-6 space-y-4">
           {active.messages.map((m) => (
