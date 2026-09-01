@@ -18,8 +18,13 @@ import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
   ThumbsUp, ShieldAlert, ChevronRight, Wand2, Gift, Mail, RefreshCcw, ShoppingBag,
-  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X, FlaskConical,
+  Headphones, Eye, Loader2, ArrowLeft, PanelRight, X, FlaskConical, AlertTriangle,
 } from "lucide-react";
+
+/** Kept in sync with FALLBACK_REPLY in src/lib/ai/reply.server.ts */
+const AI_FALLBACK_REPLY =
+  "I'm having trouble finding that right now — connecting you with the team. Someone will follow up here shortly.";
+
 
 export const Route = createFileRoute("/_layout/inbox")({
   validateSearch: z.object({ id: z.string().optional() }),
@@ -43,6 +48,7 @@ function InboxPage() {
   const [filter, setFilter] = useState<"all" | "hot" | "unread">("all");
   const [aiOn, setAiOn] = useState(true);
   const [aiTyping, setAiTyping] = useState(false);
+  const [needsAttention, setNeedsAttention] = useState(false);
   const [draft, setDraft] = useState("");
   const [testDraft, setTestDraft] = useState("");
   const [messagesLoaded, setMessagesLoaded] = useState<Set<string>>(new Set());
@@ -125,6 +131,24 @@ function InboxPage() {
 
   useEffect(() => { if (id) { setActiveId(id); setMobileChat(true); } }, [id]);
 
+  // The attention flag is per-conversation — reset then load from the DB
+  useEffect(() => {
+    setNeedsAttention(false);
+    if (!activeId) return;
+    let cancelled = false;
+    void supabase
+      .from("conversations")
+      .select("needs_attention")
+      .eq("lead_id", activeId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && (data as { needs_attention?: boolean } | null)?.needs_attention) setNeedsAttention(true);
+      });
+    return () => { cancelled = true; };
+  }, [activeId]);
+
   if (leadsLoading || !active) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -198,29 +222,74 @@ function InboxPage() {
   };
 
 
-  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation
+  // Grounded AI reply — generated server-side from catalog + persona, stored in the conversation.
+  // The customer always gets a visible reply: on failure we post the fallback message
+  // and flag the conversation so the owner can step in.
   const runAiReply = async (leadId: string) => {
     setAiTyping(true);
     const started = Date.now();
-    try {
-      const res = await generateReply({ data: { lead_id: leadId } });
-      const wait = Math.max(0, 1400 - (Date.now() - started));
-      await new Promise((r) => setTimeout(r, wait));
+    const appendAi = (id: string, text: string) => {
       setLeads((prev) =>
         prev.map((l) =>
           l.id === leadId
             ? {
                 ...l,
-                messages: [...l.messages, { id: res.id, from: "ai", text: res.reply, at: "now" } as Message],
-                lastMessage: res.reply,
+                messages: [...l.messages, { id, from: "ai", text, at: "now" } as Message],
+                lastMessage: text,
                 lastAt: "now",
               }
             : l,
         ),
       );
+    };
+    const holdTyping = async () => {
+      const wait = Math.max(0, 1400 - (Date.now() - started));
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    };
+
+    try {
+      const res = await generateReply({ data: { lead_id: leadId } });
+      await holdTyping();
+      appendAi(res.id, res.reply);
+      if (res.fallback) {
+        setNeedsAttention(true);
+        toast.warning("AI couldn't answer — fallback sent, this chat needs your attention.");
+      }
     } catch (err) {
       console.error("generate-ai-reply failed", err);
-      toast.error(err instanceof Error ? err.message : "Couldn't generate an AI reply.");
+      await holdTyping();
+      // Server function itself was unreachable — post the fallback from the client
+      // so the conversation never goes silent, and flag it for the owner.
+      let localId: string = crypto.randomUUID();
+      try {
+        if (workspace?.id) {
+          const conversationId = await ensureConversationId(workspace.id, leadId);
+          const { data: row } = await supabase
+            .from("messages")
+            .insert({
+              workspace_id: workspace.id,
+              lead_id: leadId,
+              conversation_id: conversationId,
+              from_role: "ai",
+              body: AI_FALLBACK_REPLY,
+            } as never)
+            .select("id")
+            .single();
+          localId = (row as { id: string } | null)?.id ?? localId;
+          await supabase
+            .from("conversations")
+            .update({
+              needs_attention: true,
+              attention_reason: err instanceof Error ? err.message : "AI reply failed",
+            } as never)
+            .eq("id", conversationId);
+        }
+      } catch (persistErr) {
+        console.error("fallback persist failed", persistErr);
+      }
+      appendAi(localId, AI_FALLBACK_REPLY);
+      setNeedsAttention(true);
+      toast.warning("AI couldn't answer — fallback sent, this chat needs your attention.");
     } finally {
       setAiTyping(false);
     }
@@ -465,6 +534,30 @@ function InboxPage() {
           </button>
           <span className="hidden md:inline text-muted-foreground">— always visible in the chat widget. One tap pings you to take over.</span>
         </div>
+
+        {needsAttention && (
+          <div className="border-b border-hot/25 bg-hot/10 px-3 md:px-5 py-2 flex items-center gap-2 text-[11px] text-hot font-medium">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span>AI couldn't answer this one — a fallback reply was sent. This chat needs your attention.</span>
+            <button
+              onClick={async () => {
+                setNeedsAttention(false);
+                if (workspace?.id && activeId) {
+                  try {
+                    const cid = await ensureConversationId(workspace.id, activeId);
+                    await supabase
+                      .from("conversations")
+                      .update({ needs_attention: false, attention_reason: null } as never)
+                      .eq("id", cid);
+                  } catch (err) { console.error("clear attention failed", err); }
+                }
+              }}
+              className="ml-auto shrink-0 rounded-lg bg-card px-2 py-1 ring-1 ring-hot/25 hover:bg-hot/5 transition"
+            >
+              Mark handled
+            </button>
+          </div>
+        )}
 
         <div className="flex-1 overflow-auto p-4 md:p-6 space-y-4">
           {active.messages.map((m) => (
