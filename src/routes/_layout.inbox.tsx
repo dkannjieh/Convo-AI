@@ -14,6 +14,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { generateAiReply } from "@/lib/ai/reply.functions";
+/** Kept in sync with FALLBACK_REPLY in src/lib/ai/reply.server.ts */
+const AI_FALLBACK_REPLY =
+  "I'm having trouble finding that right now — connecting you with the team. Someone will follow up here shortly.";
+
 import { StatusBadge, ChannelIcon } from "@/components/app/StatusBadge";
 import {
   Bot, User, Send, Sparkles, Link2, CheckCircle2, Wallet, Target, Clock3,
@@ -126,8 +130,23 @@ function InboxPage() {
 
   useEffect(() => { if (id) { setActiveId(id); setMobileChat(true); } }, [id]);
 
-  // The attention flag is per-conversation
-  useEffect(() => { setNeedsAttention(false); }, [activeId]);
+  // The attention flag is per-conversation — reset then load from the DB
+  useEffect(() => {
+    setNeedsAttention(false);
+    if (!activeId) return;
+    let cancelled = false;
+    void supabase
+      .from("conversations")
+      .select("needs_attention")
+      .eq("lead_id", activeId)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && (data as { needs_attention?: boolean } | null)?.needs_attention) setNeedsAttention(true);
+      });
+    return () => { cancelled = true; };
+  }, [activeId]);
 
   if (leadsLoading || !active) {
     return (
