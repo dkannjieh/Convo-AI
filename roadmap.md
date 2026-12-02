@@ -1,0 +1,4 @@
+- [ ] Complete automatic follow-up engine: persisted progress/locking, hourly schedule, shared manual/scheduled processing, and safety rules.
+- [ ] Add editable workspace send-window settings and test-mode bypass.
+- [ ] Update Follow-Ups screen with live sequence status and post-follow-up replies.
+- [ ] Validate scheduled/manual flow, responsive UI, logs, and commit all changes.
